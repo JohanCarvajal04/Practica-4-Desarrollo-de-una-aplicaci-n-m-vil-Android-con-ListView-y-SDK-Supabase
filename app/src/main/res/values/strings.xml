@@ -34,22 +34,19 @@
     <string name="lista_alumnos">Lista de alumnos</string>
     <string name="sin_alumnos">No se encontraron alumnos.</string>
     <string name="cargando">Cargando…</string>
-    <string name="desc_foto_alumno">Foto del alumno</string>
-    <string name="falta_tabla_materias_titulo">Falta la tabla de materias</string>
-    <string name="falta_tabla_materias_mensaje">La tabla \"materias\" no existe en Supabase.\n\nEjecuta el script 05_materias.sql en el SQL Editor de Supabase y vuelve a elegir el semestre.</string>
     <plurals name="total_alumnos">
         <item quantity="one">%d alumno</item>
         <item quantity="other">%d alumnos</item>
     </plurals>
     <string-array name="niveles">
-        <item>Primer semestre</item>
-        <item>Segundo semestre</item>
-        <item>Tercer semestre</item>
-        <item>Cuarto semestre</item>
-        <item>Quinto semestre</item>
-        <item>Sexto semestre</item>
-        <item>Séptimo semestre</item>
-        <item>Octavo semestre</item>
+        <item>Primer nivel</item>
+        <item>Segundo nivel</item>
+        <item>Tercer nivel</item>
+        <item>Cuarto nivel</item>
+        <item>Quinto nivel</item>
+        <item>Sexto nivel</item>
+        <item>Séptimo nivel</item>
+        <item>Octavo nivel</item>
     </string-array>
 
     <string name="enlace_no_disponible">Este registro no tiene enlace.</string>

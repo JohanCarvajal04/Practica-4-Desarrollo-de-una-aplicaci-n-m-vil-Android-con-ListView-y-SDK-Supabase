@@ -2,8 +2,8 @@ package com.example.practica1711
 
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.ListView
+import android.widget.SimpleAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -11,29 +11,25 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.practica1711.adapters.AlumnoAdapter
-import com.example.practica1711.utils.AlumnosUtils
+import com.example.practica1711.data.SupabaseManager
+import com.example.practica1711.models.Alumno
+import com.example.practica1711.models.Materia
 import com.example.practica1711.utils.NavegacionUtils
 import com.example.practica1711.utils.SupabaseErrorHandler
 import com.facebook.shimmer.ShimmerFrameLayout
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.launch
 
 /**
- * Pantalla de alumnos (Práctica 3, mejorada en la Práctica 4):
- *  - Desplegable de semestre -> carga las materias de ese semestre desde la tabla "materias".
- *  - ListView con adaptador personalizado (AlumnoAdapter) con los alumnos de la tabla "alumnos".
- *  - Pestañas para volver a Noticias, Videos y Revistas.
+ * Tema 6: UI, Spinner y ListView con Supabase.
+ *  - Selector de nivel (datos locales: R.array.niveles con app:simpleItems).
+ *  - Selector de materias (datos remotos: tabla "materias" filtrada por nivel, con setSimpleItems()).
+ *  - ListView de alumnos con SimpleAdapter (fila de tres líneas item_alumno.xml),
+ *    encabezado (ly_header.xml) y evento de selección.
  */
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var listaNiveles: MaterialAutoCompleteTextView
-    private lateinit var listaMaterias: MaterialAutoCompleteTextView
-    private lateinit var lvAlumnos: ListView
-    private lateinit var shimmerFrameLayout: ShimmerFrameLayout
-    private lateinit var txtSinAlumnos: TextView
-    private lateinit var txtTotalAlumnos: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,85 +41,111 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        listaNiveles = findViewById(R.id.listaNiveles)
-        listaMaterias = findViewById(R.id.listaMaterias)
-        lvAlumnos = findViewById(R.id.lvAlumnos)
-        shimmerFrameLayout = findViewById(R.id.shimmerFrameLayout)
-        txtSinAlumnos = findViewById(R.id.txtSinAlumnos)
-        txtTotalAlumnos = findViewById(R.id.txtTotalAlumnos)
-
+        // Pestañas para volver a Noticias, Videos y Revistas (Práctica 4)
         NavegacionUtils.configurarPestanas(this, NavegacionUtils.Pestana.MAS)
-        configurarDesplegables()
-        consultarAlumnos()
-    }
 
-    private fun configurarDesplegables() {
-        // Semestres: vienen del arreglo R.array.niveles (strings.xml)
-        listaNiveles.setSimpleItems(resources.getStringArray(R.array.niveles))
-
+        // Paso 4: capturar la selección del nivel.
+        // position empieza en 0 y el nivel en la BD empieza en 1, por eso position + 1
+        val listaNiveles = findViewById<MaterialAutoCompleteTextView>(R.id.listaNiveles)
         listaNiveles.setOnItemClickListener { _, _, position, _ ->
-            // position empieza en 0, el nivel en la BD empieza en 1
-            consultarMaterias(nivel = position + 1)
+            cargarMaterias(position + 1)
         }
 
-        listaMaterias.setOnItemClickListener { parent, _, position, _ ->
-            val materia = parent.getItemAtPosition(position).toString()
-            Toast.makeText(this, "Materia: $materia", Toast.LENGTH_SHORT).show()
+        // Paso 11: encabezado del ListView (se agrega ANTES de cargar los alumnos)
+        val lvAlumnos = findViewById<ListView>(R.id.lvAlumnos)
+        val header = layoutInflater.inflate(R.layout.ly_header, lvAlumnos, false)
+        lvAlumnos.addHeaderView(header, null, false)
+
+        // Paso 11: evento de selección. getItemAtPosition() devuelve el mapa de la fila
+        // (ya descuenta el encabezado), por eso se puede leer la clave "nombres"
+        lvAlumnos.setOnItemClickListener { parent, _, position, _ ->
+            val alumno = parent.getItemAtPosition(position) as? Map<*, *>
+                ?: return@setOnItemClickListener
+            Toast.makeText(this, "Item seleccionado: ${alumno["nombres"]}", Toast.LENGTH_SHORT).show()
         }
+
+        cargarAlumnos()
     }
 
-    private fun consultarMaterias(nivel: Int) {
-        // Limpiar la materia anterior al cambiar de semestre
-        listaMaterias.setText("", false)
-        listaMaterias.setSimpleItems(emptyArray<String>())
-
+    /** Paso 7 / 9.1: consulta filtrada por el parámetro nivel. */
+    private fun cargarMaterias(nivel: Int) {
         lifecycleScope.launch {
+            val selector = findViewById<MaterialAutoCompleteTextView>(R.id.listaMaterias)
+            selector.setText("")
+            selector.setSimpleItems(emptyArray<String>())
             try {
-                val materias = AlumnosUtils.obtenerMateriasPorNivel(nivel)
-                if (materias.isEmpty()) {
-                    Toast.makeText(this@MainActivity, "No hay materias para este semestre", Toast.LENGTH_SHORT).show()
-                }
-                listaMaterias.setSimpleItems(materias.map { it.nombre.orEmpty() }.toTypedArray())
+                // SELECT * FROM materias WHERE nivel = :nivel ORDER BY nombre
+                val materias = SupabaseManager.client.from("materias")
+                    .select {
+                        filter { eq("nivel", nivel) }
+                        order("nombre", Order.ASCENDING)
+                    }
+                    .decodeList<Materia>()
+
+                // map() obtiene los nombres y toTypedArray() los convierte en el arreglo
+                // que necesita setSimpleItems() (no hace falta ArrayAdapter explícito)
+                selector.setSimpleItems(
+                    materias.map { it.nombre.orEmpty() }.toTypedArray()
+                )
             } catch (e: Exception) {
-                if (e.message?.contains("PGRST205") == true) {
-                    // PGRST205 = la tabla no existe en Supabase
-                    MaterialAlertDialogBuilder(this@MainActivity)
-                        .setTitle(R.string.falta_tabla_materias_titulo)
-                        .setMessage(R.string.falta_tabla_materias_mensaje)
-                        .setPositiveButton("Aceptar", null)
-                        .show()
-                } else {
-                    SupabaseErrorHandler.show(this@MainActivity, e)
-                }
+                SupabaseErrorHandler.show(this@MainActivity, e)
             }
         }
     }
 
-    private fun consultarAlumnos() {
-        shimmerFrameLayout.visibility = View.VISIBLE
-        shimmerFrameLayout.startShimmer()
+    /** Paso 10 / 12.2: cargar alumnos con SimpleAdapter. */
+    private fun cargarAlumnos() {
+        val shimmer = findViewById<ShimmerFrameLayout>(R.id.shimmerFrameLayout)
+        val lvAlumnos = findViewById<ListView>(R.id.lvAlumnos)
+        val txtTotal = findViewById<TextView>(R.id.txtTotalAlumnos)
+
+        shimmer.visibility = View.VISIBLE
+        shimmer.startShimmer()
         lvAlumnos.visibility = View.GONE
-        txtSinAlumnos.visibility = View.GONE
 
         lifecycleScope.launch {
             try {
-                val alumnos = AlumnosUtils.obtenerAlumnos()
+                val alumnos = SupabaseManager.client.from("alumnos")
+                    .select { order("nombres", Order.ASCENDING) }
+                    .decodeList<Alumno>()
 
-                txtTotalAlumnos.text = resources.getQuantityString(R.plurals.total_alumnos, alumnos.size, alumnos.size)
-
-                if (alumnos.isEmpty()) {
-                    txtSinAlumnos.visibility = View.VISIBLE
-                } else {
-                    lvAlumnos.adapter = AlumnoAdapter(this@MainActivity, alumnos)
-                    lvAlumnos.visibility = View.VISIBLE
+                // Cada alumno se convierte en un mapa: clave -> valor.
+                // "id" se conserva en el mapa aunque no se muestre en la fila.
+                val datos = alumnos.map {
+                    mapOf(
+                        "id" to it.id,
+                        "nombres" to it.nombres.orEmpty(),
+                        "correo" to it.correo.orEmpty(),
+                        "telefono" to it.telefono.orEmpty(),
+                        "iniciales" to obtenerIniciales(it.nombres.orEmpty())
+                    )
                 }
+
+                // SimpleAdapter vincula cada CLAVE del mapa (from) con el ID de un TextView (to)
+                // de la fila item_alumno.xml. Él mismo crea y reutiliza las filas.
+                lvAlumnos.adapter = SimpleAdapter(
+                    this@MainActivity, datos, R.layout.item_alumno,
+                    arrayOf("nombres", "correo", "telefono", "iniciales"),
+                    intArrayOf(R.id.txtNombre, R.id.txtCorreo, R.id.txtTelefono, R.id.txtIniciales)
+                )
+
+                txtTotal.text = resources.getQuantityString(R.plurals.total_alumnos, alumnos.size, alumnos.size)
+                lvAlumnos.visibility = View.VISIBLE
             } catch (e: Exception) {
-                txtTotalAlumnos.text = getString(R.string.sin_alumnos)
+                txtTotal.text = getString(R.string.sin_alumnos)
                 SupabaseErrorHandler.show(this@MainActivity, e)
             } finally {
-                shimmerFrameLayout.stopShimmer()
-                shimmerFrameLayout.visibility = View.GONE
+                shimmer.stopShimmer()
+                shimmer.visibility = View.GONE
             }
         }
+    }
+
+    /** "ALAVA ALVARADO JEAN PIERRE" -> "AA" (texto del círculo de cada fila). */
+    private fun obtenerIniciales(nombres: String): String {
+        return nombres.trim().split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercase() }
     }
 }

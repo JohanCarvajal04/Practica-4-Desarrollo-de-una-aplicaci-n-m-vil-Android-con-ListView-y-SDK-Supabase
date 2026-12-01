@@ -126,7 +126,8 @@
                     android:id="@+id/listaNiveles"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
+                    android:inputType="none"
+                    app:simpleItems="@array/niveles" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Desplegable de materia (se llena según el semestre elegido) -->
@@ -170,17 +171,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@color/uteq_verde_claro"
-                android:gravity="center"
-                android:paddingVertical="14dp"
-                android:text="@string/lista_alumnos"
-                android:textColor="@color/uteq_verde_oscuro"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
+            <!-- El título "Lista de alumnos" es el encabezado del ListView (ly_header.xml) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
@@ -205,22 +196,13 @@
                     </LinearLayout>
                 </com.facebook.shimmer.ShimmerFrameLayout>
 
-                <!-- Lista real de alumnos (la llena AlumnoAdapter) -->
+                <!-- Paso 10: lista de alumnos (la llena un SimpleAdapter) -->
                 <ListView
                     android:id="@+id/lvAlumnos"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:divider="@color/borde_tarjeta"
                     android:dividerHeight="1dp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/txtSinAlumnos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="@string/sin_alumnos"
-                    android:textColor="@color/texto_secundario"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>

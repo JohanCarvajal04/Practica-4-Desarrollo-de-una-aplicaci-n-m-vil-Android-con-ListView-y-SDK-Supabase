@@ -1,38 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Una fila del ListView de alumnos: foto circular (o iniciales) + nombre, correo y teléfono -->
+<!--
+    Paso 8: fila de tres líneas (nombre, correo y teléfono) para el SimpleAdapter.
+    El círculo con las iniciales es un TextView más, que SimpleAdapter llena con la clave "iniciales".
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingHorizontal="20dp"
-    android:paddingVertical="16dp">
+    android:paddingVertical="14dp">
 
-    <!-- Avatar: si hay foto la carga Glide; si no, se muestran las iniciales -->
-    <FrameLayout
-        android:layout_width="60dp"
-        android:layout_height="60dp">
-
-        <TextView
-            android:id="@+id/txtIniciales"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_avatar"
-            android:gravity="center"
-            android:textColor="@color/uteq_verde"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/imgFoto"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/desc_foto_alumno"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            app:shapeAppearanceOverlay="@style/ImagenCircular" />
-    </FrameLayout>
+    <TextView
+        android:id="@+id/txtIniciales"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_avatar"
+        android:gravity="center"
+        android:textColor="@color/uteq_verde"
+        android:textSize="19sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -54,8 +41,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:maxLines="1"
             android:textColor="@color/uteq_verde"
             android:textSize="14sp" />
 
@@ -63,7 +48,6 @@
             android:id="@+id/txtTelefono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
             android:textColor="@color/texto_secundario"
             android:textSize="14sp" />
     </LinearLayout>

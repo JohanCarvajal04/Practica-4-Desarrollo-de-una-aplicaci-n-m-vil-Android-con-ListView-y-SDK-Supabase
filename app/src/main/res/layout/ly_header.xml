@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paso 11: encabezado del ListView de alumnos (se agrega con addHeaderView) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@color/uteq_verde_claro"
+    android:gravity="center"
+    android:text="@string/lista_alumnos"
+    android:textColor="@color/uteq_verde_oscuro"
+    android:textSize="17sp"
+    android:textStyle="bold" />

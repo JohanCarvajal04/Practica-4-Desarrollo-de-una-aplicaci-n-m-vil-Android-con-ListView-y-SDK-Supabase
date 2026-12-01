@@ -44,7 +44,11 @@ Lista de alumnos con avatar, correo y teléfono, y consulta de materias por seme
 * **Carga de imágenes con Glide:** las portadas se descargan desde Internet con *placeholder* mientras cargan, imagen de respaldo si fallan y caché en memoria y disco.
 * **Apertura de enlaces con Intent:** los botones "Leer noticia completa", "Reproducir video en YouTube" y "Ver revista PDF" abren el contenido en la aplicación correspondiente del dispositivo.
 * **Navegación por pestañas:** barra superior **Noticias | Videos | Revistas | Más** presente en todas las pantallas, con la pestaña activa resaltada.
-* **Pantalla de alumnos mejorada:** encabezado con el total de alumnos, desplegables de *Semestre* y *Materia* (Exposed Dropdown Menu) y una lista con avatar circular (foto o iniciales), nombre, correo y teléfono.
+* **Pantalla de alumnos (Tema 6: UI, Spinner y ListView):**
+  * Selector de nivel con datos locales (`R.array.niveles` mediante `app:simpleItems`).
+  * Selector de materias con datos remotos: al elegir un nivel se consulta la tabla `materias` filtrada por `nivel = position + 1` y se carga con `setSimpleItems()`.
+  * `ListView` de alumnos con **`SimpleAdapter`** y una fila de tres líneas (nombre, correo y teléfono) más un círculo con las iniciales.
+  * Encabezado del `ListView` (`ly_header.xml`, agregado con `addHeaderView`) y evento de selección que muestra un `Toast` con el nombre del alumno.
 * **Skeleton Loading:** animación Shimmer mientras se consultan los datos.
 * **Control de errores:** diálogos informativos cuando falla la conexión o la consulta.
 * **Diseño institucional:** colores verde y dorado de la UTEQ, logo en el encabezado y soporte *Edge-to-Edge*.
@@ -61,11 +65,13 @@ Lista de alumnos con avatar, correo y teléfono, y consulta de materias por seme
   * **`NoticiasActivity.kt`:** pantalla de inicio; consulta y muestra las noticias.
   * **`VideosYoutubeActivity.kt`:** consulta y muestra los videos de resúmenes semanales.
   * **`RevistasActivity.kt`:** consulta y muestra las revistas mensuales.
-  * **`MainActivity.kt`:** pantalla de alumnos con los desplegables de semestre y materia.
+  * **`MainActivity.kt`:** pantalla de alumnos; contiene `cargarMaterias(nivel)` (consulta filtrada) y `cargarAlumnos()` (consulta + `SimpleAdapter`).
 * **Modelos (`models/`):** clases `@Serializable` que mapean las tablas de Supabase: `Noticia`, `VideoYoutube`, `Revista`, `Alumno` y `Materia`.
-* **Adaptadores (`adapters/`):** `NoticiasAdapter`, `VideosYoutubeAdapter`, `RevistasAdapter` y `AlumnoAdapter`, todos basados en `BaseAdapter` con *ViewHolder*.
+* **Adaptadores:**
+  * **Personalizados (`adapters/`):** `NoticiasAdapter`, `VideosYoutubeAdapter` y `RevistasAdapter`, basados en `BaseAdapter` con *ViewHolder*.
+  * **Estándar:** `SimpleAdapter` para los alumnos, que vincula las claves de un mapa (`nombres`, `correo`, `telefono`, `iniciales`) con los `TextView` de `item_alumno.xml`.
 * **Utilidades (`utils/`):**
-  * **`NoticiasUtils`, `VideosYoutubeUtils`, `RevistasUtils`, `AlumnosUtils`:** consultas a Supabase (`select`, `order`, `limit`, `filter`) y funciones de formato (fechas en español, nombre del mes, iniciales).
+  * **`NoticiasUtils`, `VideosYoutubeUtils`, `RevistasUtils`:** consultas a Supabase (`select`, `order`, `limit`) y funciones de formato (fechas en español, nombre del mes).
   * **`IntentUtils`:** abre enlaces externos con `Intent.ACTION_VIEW`.
   * **`NavegacionUtils`:** configura las pestañas y la navegación entre pantallas.
   * **`SupabaseErrorHandler`:** muestra los diálogos de error.
@@ -91,6 +97,7 @@ Lista de alumnos con avatar, correo y teléfono, y consulta de materias por seme
   * **Layouts de pantalla:** `activity_noticias.xml`, `activity_videos_youtube.xml`, `activity_revistas.xml` y `activity_main.xml`.
   * **Layouts de fila:** `item_noticia.xml`, `item_video_youtube.xml`, `item_revista.xml` y `item_alumno.xml`.
   * **`ly_pestanas.xml`:** barra de pestañas reutilizada con `<include>`.
+  * **`ly_header.xml`:** encabezado "Lista de alumnos" del `ListView`.
   * **`item_skeleton_tarjeta.xml` e `item_skeleton_alumno.xml`:** tarjetas del efecto Shimmer.
   * **Drawables:** íconos vectoriales (`ic_uteq_*`), fondos con `<shape>` (`bg_*`), logo `uteq.webp` y capturas de evidencia (`evidencia_*`).
 * **Configuración de Seguridad:**
@@ -134,7 +141,6 @@ Practica1711/
             │               ├── RevistasActivity.kt
             │               ├── VideosYoutubeActivity.kt
             │               ├── adapters/
-            │               │   ├── AlumnoAdapter.kt
             │               │   ├── NoticiasAdapter.kt
             │               │   ├── RevistasAdapter.kt
             │               │   └── VideosYoutubeAdapter.kt
@@ -147,7 +153,6 @@ Practica1711/
             │               │   ├── Revista.kt
             │               │   └── VideoYoutube.kt
             │               └── utils/
-            │                   ├── AlumnosUtils.kt
             │                   ├── IntentUtils.kt
             │                   ├── NavegacionUtils.kt
             │                   ├── NoticiasUtils.kt
@@ -174,6 +179,7 @@ Practica1711/
                 │   ├── item_skeleton_alumno.xml
                 │   ├── item_skeleton_tarjeta.xml
                 │   ├── item_video_youtube.xml
+                │   ├── ly_header.xml
                 │   └── ly_pestanas.xml
                 └── values/
                     ├── colors.xml
