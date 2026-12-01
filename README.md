@@ -37,7 +37,7 @@ supabase/       scripts SQL (tablas + datos)
 
 ## Cómo ejecutarlo
 
-1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de [`supabase/`](supabase/).
+1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de [`supabase/`](supabase/) (01 a 05; el 05 crea la tabla `materias` para la pantalla de alumnos).
 2. Agrega a `local.properties` (ver [`local.properties.example`](local.properties.example)):
    `SUPABASE_URL=...` y `SUPABASE_KEY=...` (clave anon/publishable).
 3. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.

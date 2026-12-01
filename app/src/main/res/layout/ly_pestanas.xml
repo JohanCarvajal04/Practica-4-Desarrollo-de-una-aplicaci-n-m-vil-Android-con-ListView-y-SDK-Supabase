@@ -90,11 +90,14 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/txtTabMas"
             style="@style/TextoPestana"
             android:text="@string/tab_mas" />
 
         <View
+            android:id="@+id/indTabMas"
             android:layout_width="40dp"
+            android:background="@drawable/bg_indicador_pestana"
             android:layout_height="3dp"
             android:layout_marginTop="8dp"
             android:visibility="invisible" />

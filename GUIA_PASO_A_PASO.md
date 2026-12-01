@@ -519,6 +519,32 @@ iguales. Cambian su layout, sus ids, la función de `*Utils` y el adaptador.
 
 ---
 
+## 11.1 Pantalla de alumnos mejorada (pestaña "Más")
+
+La `MainActivity` de la Práctica 3 mostraba los alumnos en un solo `TextView`. Ahora usa el mismo
+enfoque que las otras pantallas:
+
+- **Layout** [`activity_main.xml`](app/src/main/res/layout/activity_main.xml): encabezado verde
+  con el título, el subtítulo, una etiqueta con el total ("22 alumnos") y el logo con borde
+  dorado. Debajo van las **pestañas** (para volver a Noticias, Videos y Revistas), una tarjeta
+  **"Consultar materias"** con dos desplegables y una tarjeta **"Lista de alumnos"** con un
+  `ListView`.
+- **Desplegables**: son `TextInputLayout` con el estilo `ExposedDropdownMenu` y un
+  `MaterialAutoCompleteTextView`. Los semestres salen de `R.array.niveles` (strings.xml). Al
+  elegir uno se llama a `AlumnosUtils.obtenerMateriasPorNivel(nivel)`, que equivale a
+  `SELECT * FROM materias WHERE nivel = ? ORDER BY nombre`, y con el resultado se llena el
+  segundo desplegable usando `setSimpleItems(...)`.
+- **Tabla `materias`**: no venía en los scripts del docente, así que se agregó
+  [`supabase/05_materias.sql`](supabase/05_materias.sql) (columnas id, nombre y nivel 1..8, RLS
+  de solo lectura y materias de ejemplo). Si no se ejecuta, la app muestra un aviso que lo indica
+  (error `PGRST205`, "tabla no encontrada").
+- **Fila** [`item_alumno.xml`](app/src/main/res/layout/item_alumno.xml) y
+  [`AlumnoAdapter`](app/src/main/java/com/example/practica1711/adapters/AlumnoAdapter.kt): avatar
+  circular, nombre en negrita, correo en verde y teléfono en gris. Si el alumno tiene `foto`,
+  Glide la carga en un `ShapeableImageView` circular (`cornerSize 50%`). Si no tiene, se muestran
+  sus **iniciales** (`AlumnosUtils.obtenerIniciales`, que convierte "ALAVA ALVARADO…" en "AA").
+- `NavegacionUtils` tiene una nueva pestaña `MAS` para resaltar "Más" en esta pantalla.
+
 ## 12. AndroidManifest
 
 [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):

@@ -25,6 +25,33 @@
     <string name="sin_noticias">No hay noticias para mostrar.</string>
     <string name="sin_videos">No hay videos para mostrar.</string>
     <string name="sin_revistas">No hay revistas para mostrar.</string>
+    <!-- Pantalla de alumnos -->
+    <string name="titulo_alumnos">Alumnos UTEQ</string>
+    <string name="subtitulo_alumnos">Tema 6 · Spinner y ListView</string>
+    <string name="consultar_materias">Consultar materias</string>
+    <string name="semestre">Semestre</string>
+    <string name="materia">Materia</string>
+    <string name="lista_alumnos">Lista de alumnos</string>
+    <string name="sin_alumnos">No se encontraron alumnos.</string>
+    <string name="cargando">Cargando…</string>
+    <string name="desc_foto_alumno">Foto del alumno</string>
+    <string name="falta_tabla_materias_titulo">Falta la tabla de materias</string>
+    <string name="falta_tabla_materias_mensaje">La tabla \"materias\" no existe en Supabase.\n\nEjecuta el script supabase/05_materias.sql en el SQL Editor de tu proyecto y vuelve a elegir el semestre.</string>
+    <plurals name="total_alumnos">
+        <item quantity="one">%d alumno</item>
+        <item quantity="other">%d alumnos</item>
+    </plurals>
+    <string-array name="niveles">
+        <item>Primer semestre</item>
+        <item>Segundo semestre</item>
+        <item>Tercer semestre</item>
+        <item>Cuarto semestre</item>
+        <item>Quinto semestre</item>
+        <item>Sexto semestre</item>
+        <item>Séptimo semestre</item>
+        <item>Octavo semestre</item>
+    </string-array>
+
     <string name="enlace_no_disponible">Este registro no tiene enlace.</string>
     <string name="sin_app_para_enlace">No hay una aplicación para abrir este enlace.</string>
 </resources>
