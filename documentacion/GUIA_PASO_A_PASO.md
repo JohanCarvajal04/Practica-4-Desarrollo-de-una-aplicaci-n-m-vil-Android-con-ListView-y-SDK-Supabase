@@ -63,7 +63,7 @@ res/layout/
 ├── item_noticia.xml, item_video_youtube.xml, item_revista.xml   ★ filas del ListView
 └── item_skeleton_tarjeta.xml                           ★ esqueleto para Shimmer
 
-supabase/   ★ scripts SQL de las tablas y los datos
+documentacion/sql/   ★ scripts SQL de las tablas y los datos
 ```
 
 **Cómo viajan los datos:**
@@ -90,7 +90,7 @@ Usa el mismo proyecto de Supabase de la Práctica 3 o crea uno nuevo.
 
 ### 1.1 Crear las tablas
 
-**SQL Editor → New query** → pega [`supabase/01_uteq_tablas.sql`](supabase/01_uteq_tablas.sql) → **Run**.
+**SQL Editor → New query** → pega [`sql/01_uteq_tablas.sql`](sql/01_uteq_tablas.sql) → **Run**.
 
 Para cada tabla, el script hace esto:
 
@@ -115,9 +115,9 @@ CREATE POLICY lectura_publica ON public.noticias
 
 | Script | Registros |
 |---|---|
-| [`02_uteq_insert_noticias_37.sql`](supabase/02_uteq_insert_noticias_37.sql) | 37 noticias |
-| [`03_uteq_insert_videos_youtube_100.sql`](supabase/03_uteq_insert_videos_youtube_100.sql) | 100 videos |
-| [`04_uteq_insert_revistas_70.sql`](supabase/04_uteq_insert_revistas_70.sql) | 70 revistas |
+| [`02_uteq_insert_noticias_37.sql`](sql/02_uteq_insert_noticias_37.sql) | 37 noticias |
+| [`03_uteq_insert_videos_youtube_100.sql`](sql/03_uteq_insert_videos_youtube_100.sql) | 100 videos |
+| [`04_uteq_insert_revistas_70.sql`](sql/04_uteq_insert_revistas_70.sql) | 70 revistas |
 
 Después, revisa en **Table Editor** que las tablas tengan datos.
 
@@ -193,9 +193,9 @@ data class Noticia(
   admiten `NULL`. Si un campo no fuera nullable y llegara `null`, la app fallaría al decodificar.
 - No incluimos `datos_api` porque no la mostramos en pantalla.
 
-[`VideoYoutube.kt`](app/src/main/java/com/example/practica1711/models/VideoYoutube.kt) tiene
+[`VideoYoutube.kt`](../app/src/main/java/com/example/practica1711/models/VideoYoutube.kt) tiene
 id, titulo, fecha_publicacion, url e imagen.
-[`Revista.kt`](app/src/main/java/com/example/practica1711/models/Revista.kt) tiene
+[`Revista.kt`](../app/src/main/java/com/example/practica1711/models/Revista.kt) tiene
 `anio: Int?` y `mes: Int?` en lugar de la fecha.
 
 ---
@@ -203,7 +203,7 @@ id, titulo, fecha_publicacion, url e imagen.
 ## 4. Consultas a Supabase (`utils/*Utils.kt`)
 
 Cada pantalla tiene su `object` con la consulta. En
-[`NoticiasUtils.kt`](app/src/main/java/com/example/practica1711/utils/NoticiasUtils.kt):
+[`NoticiasUtils.kt`](../app/src/main/java/com/example/practica1711/utils/NoticiasUtils.kt):
 
 ```kotlin
 suspend fun obtenerUltimasNoticias(): List<Noticia> {
@@ -225,9 +225,9 @@ suspend fun obtenerUltimasNoticias(): List<Noticia> {
 | `limit(10)` | `LIMIT 10` (las últimas 10) |
 | `decodeList<Noticia>()` | convierte el JSON en `List<Noticia>` |
 
-- [`VideosYoutubeUtils.obtenerUltimosVideos()`](app/src/main/java/com/example/practica1711/utils/VideosYoutubeUtils.kt)
+- [`VideosYoutubeUtils.obtenerUltimosVideos()`](../app/src/main/java/com/example/practica1711/utils/VideosYoutubeUtils.kt)
   hace lo mismo con la tabla `videos_youtube`.
-- [`RevistasUtils.obtenerUltimasRevistas()`](app/src/main/java/com/example/practica1711/utils/RevistasUtils.kt)
+- [`RevistasUtils.obtenerUltimasRevistas()`](../app/src/main/java/com/example/practica1711/utils/RevistasUtils.kt)
   ordena por **dos** columnas (`ORDER BY anio DESC, mes DESC`):
 
   ```kotlin
@@ -277,13 +277,13 @@ Para movernos **entre nuestras pantallas** usamos Intents **explícitos**
 
 ## 6. Recursos: colores, textos, íconos y fondos
 
-- [`values/colors.xml`](app/src/main/res/values/colors.xml): verde UTEQ `#00703C`, dorado
+- [`values/colors.xml`](../app/src/main/res/values/colors.xml): verde UTEQ `#00703C`, dorado
   `#F4C300`, rojo YouTube y grises de apoyo.
-- [`values/themes.xml`](app/src/main/res/values/themes.xml): el tema `Theme.Practica1711` pasa a
+- [`values/themes.xml`](../app/src/main/res/values/themes.xml): el tema `Theme.Practica1711` pasa a
   `Material3.Light` con `colorPrimary` verde. Se agregan dos estilos:
   `ImagenRedondeada` (esquinas de 14 dp para las portadas) y `TextoPestana`. En `values-night` se
   dejan los mismos colores para que la app se vea igual en modo oscuro.
-- [`values/strings.xml`](app/src/main/res/values/strings.xml): títulos, textos de enlaces y
+- [`values/strings.xml`](../app/src/main/res/values/strings.xml): títulos, textos de enlaces y
   mensajes. Por ejemplo, `formato_anio = "Año: %1$d"` se completa con
   `getString(R.string.formato_anio, 2026)`.
 - `drawable/ic_uteq_*.xml`: íconos vectoriales (calendario, enlace externo, play, PDF). Se
@@ -304,9 +304,9 @@ Cada fila del ListView es una tarjeta `MaterialCardView` dentro de un `FrameLayo
 
 | Archivo | Contenido, en el orden que pide el enunciado |
 |---|---|
-| [`item_noticia.xml`](app/src/main/res/layout/item_noticia.xml) | **Categoría** (etiqueta verde) → **Titular** (máx. 3 líneas) → **Portada** 180 dp → 📅 **Fecha** → **"Leer noticia completa"** + URL + ícono ↗ (`btnLeerNoticia`) |
-| [`item_video_youtube.xml`](app/src/main/res/layout/item_video_youtube.xml) | **Título** → **Portada** con botón ▶ encima (`contenedorPortada`, clicable) → 📅 **Fecha** → **"Reproducir video en YouTube"** + URL en rojo (`btnReproducir`) |
-| [`item_revista.xml`](app/src/main/res/layout/item_revista.xml) | `LinearLayout horizontal`: **portada** de 95×125 dp a la **izquierda**; a la **derecha**, título, "Octubre 2026", "Año: 2026" y **"Ver revista PDF"** (`btnVerRevista`) |
+| [`item_noticia.xml`](../app/src/main/res/layout/item_noticia.xml) | **Categoría** (etiqueta verde) → **Titular** (máx. 3 líneas) → **Portada** 180 dp → 📅 **Fecha** → **"Leer noticia completa"** + URL + ícono ↗ (`btnLeerNoticia`) |
+| [`item_video_youtube.xml`](../app/src/main/res/layout/item_video_youtube.xml) | **Título** → **Portada** con botón ▶ encima (`contenedorPortada`, clicable) → 📅 **Fecha** → **"Reproducir video en YouTube"** + URL en rojo (`btnReproducir`) |
+| [`item_revista.xml`](../app/src/main/res/layout/item_revista.xml) | `LinearLayout horizontal`: **portada** de 95×125 dp a la **izquierda**; a la **derecha**, título, "Octubre 2026", "Año: 2026" y **"Ver revista PDF"** (`btnVerRevista`) |
 
 Detalles:
 - `ShapeableImageView` + `app:shapeAppearanceOverlay="@style/ImagenRedondeada"` redondea la
@@ -321,7 +321,7 @@ Detalles:
 
 Un `ListView` no sabe dibujar una `Noticia`. El **adaptador** recibe la lista de datos y
 construye la vista de cada fila. Extendemos `BaseAdapter` e implementamos 4 métodos
-([`NoticiasAdapter.kt`](app/src/main/java/com/example/practica1711/adapters/NoticiasAdapter.kt)):
+([`NoticiasAdapter.kt`](../app/src/main/java/com/example/practica1711/adapters/NoticiasAdapter.kt)):
 
 ```kotlin
 class NoticiasAdapter(private val context: Context, private val noticias: List<Noticia>) : BaseAdapter() {
@@ -423,7 +423,7 @@ Dentro del `FrameLayout` las tres vistas están una encima de otra. Desde Kotlin
 una a la vez con `visibility`. El `ListView` usa `android:divider="@null"` porque cada fila ya es
 una tarjeta separada.
 
-[`ly_pestanas.xml`](app/src/main/res/layout/ly_pestanas.xml) tiene 4 `LinearLayout`
+[`ly_pestanas.xml`](../app/src/main/res/layout/ly_pestanas.xml) tiene 4 `LinearLayout`
 (`btnTabNoticias`, `btnTabVideos`, `btnTabRevistas`, `btnTabMas`). Cada uno contiene un
 `TextView` y una barrita verde (`indTab…`), invisible al inicio. Usamos `<include>` para escribir
 las pestañas una sola vez y repetirlas en las tres pantallas.
@@ -456,7 +456,7 @@ Esta función hace dos cosas:
 ## 11. Activities
 
 Las tres pantallas siguen el **mismo patrón que `MainActivity` de la Práctica 3**. En
-[`NoticiasActivity.kt`](app/src/main/java/com/example/practica1711/NoticiasActivity.kt):
+[`NoticiasActivity.kt`](../app/src/main/java/com/example/practica1711/NoticiasActivity.kt):
 
 ```kotlin
 class NoticiasActivity : AppCompatActivity() {
@@ -513,8 +513,8 @@ class NoticiasActivity : AppCompatActivity() {
   las vistas directamente.
 - `finally` se ejecuta siempre, haya éxito o error. Por eso ahí se detiene el Shimmer.
 
-[`VideosYoutubeActivity.kt`](app/src/main/java/com/example/practica1711/VideosYoutubeActivity.kt) y
-[`RevistasActivity.kt`](app/src/main/java/com/example/practica1711/RevistasActivity.kt) son
+[`VideosYoutubeActivity.kt`](../app/src/main/java/com/example/practica1711/VideosYoutubeActivity.kt) y
+[`RevistasActivity.kt`](../app/src/main/java/com/example/practica1711/RevistasActivity.kt) son
 iguales. Cambian su layout, sus ids, la función de `*Utils` y el adaptador.
 
 ---
@@ -524,7 +524,7 @@ iguales. Cambian su layout, sus ids, la función de `*Utils` y el adaptador.
 La `MainActivity` de la Práctica 3 mostraba los alumnos en un solo `TextView`. Ahora usa el mismo
 enfoque que las otras pantallas:
 
-- **Layout** [`activity_main.xml`](app/src/main/res/layout/activity_main.xml): encabezado verde
+- **Layout** [`activity_main.xml`](../app/src/main/res/layout/activity_main.xml): encabezado verde
   con el título, el subtítulo, una etiqueta con el total ("22 alumnos") y el logo con borde
   dorado. Debajo van las **pestañas** (para volver a Noticias, Videos y Revistas), una tarjeta
   **"Consultar materias"** con dos desplegables y una tarjeta **"Lista de alumnos"** con un
@@ -535,11 +535,11 @@ enfoque que las otras pantallas:
   `SELECT * FROM materias WHERE nivel = ? ORDER BY nombre`, y con el resultado se llena el
   segundo desplegable usando `setSimpleItems(...)`.
 - **Tabla `materias`**: no venía en los scripts del docente, así que se agregó
-  [`supabase/05_materias.sql`](supabase/05_materias.sql) (columnas id, nombre y nivel 1..8, RLS
+  [`sql/05_materias.sql`](sql/05_materias.sql) (columnas id, nombre y nivel 1..8, RLS
   de solo lectura y materias de ejemplo). Si no se ejecuta, la app muestra un aviso que lo indica
   (error `PGRST205`, "tabla no encontrada").
-- **Fila** [`item_alumno.xml`](app/src/main/res/layout/item_alumno.xml) y
-  [`AlumnoAdapter`](app/src/main/java/com/example/practica1711/adapters/AlumnoAdapter.kt): avatar
+- **Fila** [`item_alumno.xml`](../app/src/main/res/layout/item_alumno.xml) y
+  [`AlumnoAdapter`](../app/src/main/java/com/example/practica1711/adapters/AlumnoAdapter.kt): avatar
   circular, nombre en negrita, correo en verde y teléfono en gris. Si el alumno tiene `foto`,
   Glide la carga en un `ShapeableImageView` circular (`cornerSize 50%`). Si no tiene, se muestran
   sus **iniciales** (`AlumnosUtils.obtenerIniciales`, que convierte "ALAVA ALVARADO…" en "AA").
@@ -547,7 +547,7 @@ enfoque que las otras pantallas:
 
 ## 12. AndroidManifest
 
-[`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
+[`AndroidManifest.xml`](../app/src/main/AndroidManifest.xml):
 
 - `INTERNET` ya estaba desde la P3. Sin este permiso no funcionarían Supabase ni Glide.
 - El `intent-filter` `MAIN/LAUNCHER` se **movió** de `MainActivity` a `NoticiasActivity`, así que
@@ -560,7 +560,7 @@ enfoque que las otras pantallas:
 ## 13. Ejecutar, tomar capturas y subir a GitHub
 
 1. Agrega `SUPABASE_URL` y `SUPABASE_KEY` a tu `local.properties` (usa
-   [`local.properties.example`](local.properties.example) como plantilla).
+   [`local.properties.example`](../local.properties.example) como plantilla).
 2. **Sync Project with Gradle Files** → **Run ▶**.
 3. Comprueba:
    - **Noticias**: 10 tarjetas, de la más reciente a la más antigua. "Leer noticia completa"
@@ -569,7 +569,7 @@ enfoque que las otras pantallas:
    - **Revistas**: Octubre 2026, Septiembre 2026, … con la portada a la izquierda. "Ver revista
      PDF" abre el PDF.
    - **Más**: abre la lista de alumnos de la Práctica 3.
-4. Toma las capturas (botón de cámara del emulador) y guárdalas como `docs/capturas/noticias.png`,
+4. Toma las capturas (botón de cámara del emulador) y guárdalas como `capturas/noticias.png`,
    `videos.png` y `revistas.png`.
 5. Sube los cambios:
 

@@ -36,7 +36,7 @@
     <string name="cargando">Cargando…</string>
     <string name="desc_foto_alumno">Foto del alumno</string>
     <string name="falta_tabla_materias_titulo">Falta la tabla de materias</string>
-    <string name="falta_tabla_materias_mensaje">La tabla \"materias\" no existe en Supabase.\n\nEjecuta el script supabase/05_materias.sql en el SQL Editor de tu proyecto y vuelve a elegir el semestre.</string>
+    <string name="falta_tabla_materias_mensaje">La tabla \"materias\" no existe en Supabase.\n\nEjecuta el script documentacion/sql/05_materias.sql en el SQL Editor de tu proyecto y vuelve a elegir el semestre.</string>
     <plurals name="total_alumnos">
         <item quantity="one">%d alumno</item>
         <item quantity="other">%d alumnos</item>

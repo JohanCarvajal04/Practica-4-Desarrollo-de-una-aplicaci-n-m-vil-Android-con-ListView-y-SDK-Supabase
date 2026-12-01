@@ -10,9 +10,9 @@ con adaptadores personalizados.
 | Noticias (inicio) | `NoticiasActivity` | `noticias` | Últimas 10: categoría, titular, portada, fecha y enlace |
 | Videos | `VideosYoutubeActivity` | `videos_youtube` | Últimos 10: título, portada, fecha y enlace a YouTube |
 | Revistas | `RevistasActivity` | `revistas` | Últimas 10: portada a la izquierda; título, mes, año y enlace al PDF |
-| Más | `MainActivity` | `alumnos` | Lista de alumnos (Práctica 3) |
+| Más | `MainActivity` | `alumnos`, `materias` | Lista de alumnos con desplegables de semestre y materia |
 
-📘 **Explicación del desarrollo paso a paso:** [GUIA_PASO_A_PASO.md](GUIA_PASO_A_PASO.md)
+📘 **Explicación del desarrollo paso a paso:** [documentacion/GUIA_PASO_A_PASO.md](documentacion/GUIA_PASO_A_PASO.md)
 
 ## Tecnologías
 
@@ -26,24 +26,29 @@ con adaptadores personalizados.
 ```
 app/src/main/java/com/example/practica1711/
 ├── data/       SupabaseManager
-├── models/     Alumno, Noticia, VideoYoutube, Revista
-├── utils/      NoticiasUtils, VideosYoutubeUtils, RevistasUtils, IntentUtils,
-│               NavegacionUtils, SupabaseErrorHandler
-├── adapters/   NoticiasAdapter, VideosYoutubeAdapter, RevistasAdapter
+├── models/     Alumno, Materia, Noticia, VideoYoutube, Revista
+├── utils/      NoticiasUtils, VideosYoutubeUtils, RevistasUtils, AlumnosUtils,
+│               IntentUtils, NavegacionUtils, SupabaseErrorHandler
+├── adapters/   NoticiasAdapter, VideosYoutubeAdapter, RevistasAdapter, AlumnoAdapter
 ├── NoticiasActivity.kt · VideosYoutubeActivity.kt · RevistasActivity.kt
-└── MainActivity.kt   (Práctica 3)
-supabase/       scripts SQL (tablas + datos)
+└── MainActivity.kt   (alumnos)
+documentacion/
+├── GUIA_PASO_A_PASO.md
+├── capturas/   evidencias de las pantallas
+└── sql/        scripts de Supabase (tablas + datos)
 ```
 
 ## Cómo ejecutarlo
 
-1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de [`supabase/`](supabase/) (01 a 05; el 05 crea la tabla `materias` para la pantalla de alumnos).
+1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de
+   [`documentacion/sql/`](documentacion/sql/) (01 a 05; el 05 crea la tabla `materias` para la
+   pantalla de alumnos).
 2. Agrega a `local.properties` (ver [`local.properties.example`](local.properties.example)):
    `SUPABASE_URL=...` y `SUPABASE_KEY=...` (clave anon/publishable).
 3. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.
 
 ## Capturas
 
-| Noticias | Videos | Revistas |
-|---|---|---|
-| ![Noticias](docs/capturas/noticias.png) | ![Videos](docs/capturas/videos.png) | ![Revistas](docs/capturas/revistas.png) |
+| Noticias | Videos | Revistas | Alumnos |
+|---|---|---|---|
+| ![Noticias](documentacion/capturas/noticias.png) | ![Videos](documentacion/capturas/videos.png) | ![Revistas](documentacion/capturas/revistas.png) | ![Alumnos](documentacion/capturas/alumnos.png) |
