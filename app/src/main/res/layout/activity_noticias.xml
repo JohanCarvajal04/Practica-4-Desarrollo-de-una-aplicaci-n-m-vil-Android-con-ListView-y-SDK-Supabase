@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla de Noticias: encabezado + pestañas + (shimmer | ListView | mensaje vacío) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainNoticias"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_pantalla"
+    android:orientation="vertical"
+    tools:context=".NoticiasActivity">
+
+    <!-- Encabezado verde con el logo y el título -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_encabezado_uteq"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_logo_uteq"
+            android:contentDescription="@string/app_name"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/uteq" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/titulo_noticias"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="44dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_linea_dorada" />
+    </LinearLayout>
+
+    <!-- Pestañas de navegación -->
+    <include layout="@layout/ly_pestanas" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Esqueleto animado mientras carga (Shimmer, como en la Práctica 3) -->
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmerNoticias"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include layout="@layout/item_skeleton_tarjeta" />
+
+                <include layout="@layout/item_skeleton_tarjeta" />
+            </LinearLayout>
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
+        <!-- ListView con las noticias (lo llena NoticiasAdapter) -->
+        <ListView
+            android:id="@+id/listViewNoticias"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:paddingVertical="8dp"
+            android:visibility="gone" />
+
+        <!-- Mensaje cuando no hay registros -->
+        <TextView
+            android:id="@+id/txtSinNoticias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/sin_noticias"
+            android:textColor="@color/texto_secundario"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

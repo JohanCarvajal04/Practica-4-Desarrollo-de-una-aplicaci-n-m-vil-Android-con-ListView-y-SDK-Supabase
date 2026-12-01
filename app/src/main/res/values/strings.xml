@@ -1,35 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">UTEQ Informa</string>
-    <string name="universidad">Universidad Técnica Estatal de Quevedo</string>
-    <string name="logo">UTEQ</string>
+    <string name="app_name">Practica1711</string>
 
-    <!-- Títulos de cada pantalla -->
+    <!-- Práctica 4: títulos de las pantallas -->
     <string name="titulo_noticias">Noticias institucionales</string>
     <string name="titulo_videos">Resúmenes semanales</string>
     <string name="titulo_revistas">Revista institucional</string>
 
-    <!-- Barra de navegación -->
-    <string name="nav_noticias">Noticias</string>
-    <string name="nav_videos">Videos</string>
-    <string name="nav_revistas">Revistas</string>
+    <!-- Pestañas -->
+    <string name="tab_noticias">Noticias</string>
+    <string name="tab_videos">Videos</string>
+    <string name="tab_revistas">Revistas</string>
+    <string name="tab_mas">Más</string>
 
     <!-- Elementos de las listas -->
     <string name="leer_noticia">Leer noticia completa</string>
     <string name="reproducir_video">Reproducir video en YouTube</string>
     <string name="ver_revista">Ver revista PDF</string>
-    <string name="formato_mes">Mes: %1$s</string>
-    <string name="formato_anio">Año: %1$s</string>
+    <string name="formato_mes_anio">%1$s %2$d</string>
+    <string name="formato_anio">Año: %1$d</string>
     <string name="desc_portada">Imagen de portada</string>
-    <string name="desc_reproducir">Reproducir</string>
+    <string name="desc_reproducir">Reproducir video</string>
 
-    <!-- Estados -->
-    <string name="reintentar">Reintentar</string>
-    <string name="lista_vacia">No hay registros para mostrar.</string>
-    <string name="error_conexion">No se pudo conectar con Supabase. Revisa tu conexión a Internet.</string>
-    <string name="error_supabase">Supabase respondió con un error:\n%1$s</string>
-    <string name="error_generico">Ocurrió un error inesperado:\n%1$s</string>
-    <string name="error_sin_configuracion">Falta configurar Supabase.\nAgrega SUPABASE_URL y SUPABASE_KEY en el archivo local.properties y vuelve a compilar.</string>
+    <!-- Mensajes -->
+    <string name="sin_noticias">No hay noticias para mostrar.</string>
+    <string name="sin_videos">No hay videos para mostrar.</string>
+    <string name="sin_revistas">No hay revistas para mostrar.</string>
     <string name="enlace_no_disponible">Este registro no tiene enlace.</string>
     <string name="sin_app_para_enlace">No hay una aplicación para abrir este enlace.</string>
 </resources>

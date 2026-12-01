@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Una fila del ListView de noticias.
-    El FrameLayout exterior existe porque ListView ignora los márgenes de la vista raíz:
-    usamos su padding para separar las tarjetas entre sí.
+    Diseño de UNA fila del ListView de noticias.
+    El FrameLayout exterior da el espacio entre tarjetas (ListView ignora los márgenes de la raíz).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,10 +13,10 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/superficie"
-        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
         app:cardElevation="2dp"
-        app:strokeColor="@color/borde"
+        app:strokeColor="@color/borde_tarjeta"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -26,19 +25,19 @@
             android:orientation="vertical"
             android:padding="14dp">
 
-            <!-- 1. Categoría (chip verde) -->
+            <!-- Categoría -->
             <TextView
                 android:id="@+id/txtCategoria"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_categoria"
+                android:background="@drawable/bg_categoria"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="4dp"
                 android:textColor="@color/uteq_verde"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- 2. Titular -->
+            <!-- Titular -->
             <TextView
                 android:id="@+id/txtTitulo"
                 android:layout_width="match_parent"
@@ -50,7 +49,7 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- 3. Imagen de portada (se carga con Glide) -->
+            <!-- Imagen de portada (Glide) -->
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgPortada"
                 android:layout_width="match_parent"
@@ -58,9 +57,9 @@
                 android:layout_marginTop="12dp"
                 android:contentDescription="@string/desc_portada"
                 android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/Forma.Redondeada" />
+                app:shapeAppearanceOverlay="@style/ImagenRedondeada" />
 
-            <!-- 4. Fecha de publicación -->
+            <!-- Fecha de publicación -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -72,7 +71,7 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_calendario"
+                    android:src="@drawable/ic_uteq_calendario"
                     app:tint="@color/texto_secundario" />
 
                 <TextView
@@ -84,9 +83,9 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- 5. Enlace para leer la noticia completa (abre el navegador) -->
+            <!-- Enlace para leer la noticia completa -->
             <LinearLayout
-                android:id="@+id/btnLeer"
+                android:id="@+id/btnLeerNoticia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -112,7 +111,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/txtEnlace"
+                        android:id="@+id/txtUrl"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
@@ -126,7 +125,7 @@
                     android:layout_height="22dp"
                     android:layout_marginStart="8dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_abrir"
+                    android:src="@drawable/ic_uteq_enlace"
                     app:tint="@color/uteq_verde" />
             </LinearLayout>
         </LinearLayout>

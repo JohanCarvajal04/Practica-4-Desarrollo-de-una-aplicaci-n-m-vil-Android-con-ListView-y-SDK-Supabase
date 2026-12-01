@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo verde con degradado y esquinas inferiores redondeadas -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="@color/uteq_verde_oscuro" android:endColor="@color/uteq_verde" />
-    <corners android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" />
-</shape>

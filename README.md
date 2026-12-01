@@ -1,46 +1,46 @@
-# Práctica 4 — App Android con ListView y SDK de Supabase
+# Práctica 4: App Android con ListView y SDK de Supabase
 
-**UTEQ Informa**: aplicación nativa Android (Kotlin) que consulta en **Supabase** la información
-institucional de la Universidad Técnica Estatal de Quevedo y la muestra en `ListView` con
-adaptadores personalizados.
+Continuación del proyecto `Practica1711` de la Práctica 3. Es una aplicación nativa Android en
+Kotlin que consulta en **Supabase** las noticias, los videos de resúmenes semanales y las
+revistas mensuales de la **Universidad Técnica Estatal de Quevedo**, y los muestra en `ListView`
+con adaptadores personalizados.
 
-| Pantalla | Tabla | Contenido |
-|---|---|---|
-| Noticias | `noticias` | Últimas 10 noticias (categoría, titular, portada, fecha, enlace) |
-| Videos | `videos_youtube` | Últimos 10 resúmenes semanales (título, portada, fecha, enlace a YouTube) |
-| Revistas | `revistas` | Últimas 10 ediciones (portada a la izquierda; título, año, mes, enlace al PDF) |
+| Pantalla | Activity | Tabla | Contenido |
+|---|---|---|---|
+| Noticias (inicio) | `NoticiasActivity` | `noticias` | Últimas 10: categoría, titular, portada, fecha y enlace |
+| Videos | `VideosYoutubeActivity` | `videos_youtube` | Últimos 10: título, portada, fecha y enlace a YouTube |
+| Revistas | `RevistasActivity` | `revistas` | Últimas 10: portada a la izquierda; título, mes, año y enlace al PDF |
+| Más | `MainActivity` | `alumnos` | Lista de alumnos (Práctica 3) |
 
-📘 **Explicación completa del desarrollo, paso a paso:** [GUIA_PASO_A_PASO.md](GUIA_PASO_A_PASO.md)
+📘 **Explicación del desarrollo paso a paso:** [GUIA_PASO_A_PASO.md](GUIA_PASO_A_PASO.md)
 
 ## Tecnologías
 
-- Kotlin · Android Studio · minSdk 26 / targetSdk 37
-- [supabase-kt](https://github.com/supabase-community/supabase-kt) 3.6 (Postgrest) + Ktor
+- Kotlin · Android Studio · AGP 9.5 · minSdk 26 / targetSdk 37
+- supabase-kt 3.6 (Postgrest) + Ktor · kotlinx.serialization · corrutinas
 - `ListView` + `BaseAdapter` con patrón ViewHolder
-- [Glide](https://github.com/bumptech/glide) para imágenes
-- Intents implícitos para abrir noticias, videos y revistas
-- Corrutinas (`lifecycleScope`) y kotlinx.serialization
-
-## Cómo ejecutarlo
-
-1. **Base de datos**: en el *SQL Editor* de tu proyecto Supabase ejecuta, en orden, los scripts de
-   [`supabase/`](supabase/):
-   `01_uteq_tablas.sql` → `02_..._noticias` → `03_..._videos_youtube` → `04_..._revistas`.
-2. **Credenciales**: copia [`local.properties.example`](local.properties.example) como
-   `local.properties` y completa `SUPABASE_URL` y `SUPABASE_KEY` (clave *anon/publishable*).
-3. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.
+- Glide (imágenes) · Shimmer (carga) · Intents (enlaces externos)
 
 ## Estructura
 
 ```
-app/src/main/java/ec/edu/uteq/practica4/
-├── data/      SupabaseProvider (cliente), UteqRepository (consultas)
-├── model/     Noticia, Video, Revista (@Serializable)
-├── adapter/   NoticiaAdapter, VideoAdapter, RevistaAdapter (BaseAdapter)
-├── ui/        BaseListaActivity + NoticiasActivity, VideosActivity, RevistasActivity
-└── util/      Enlaces (Intent), Formato (fechas)
-supabase/      scripts SQL (tablas + datos)
+app/src/main/java/com/example/practica1711/
+├── data/       SupabaseManager
+├── models/     Alumno, Noticia, VideoYoutube, Revista
+├── utils/      NoticiasUtils, VideosYoutubeUtils, RevistasUtils, IntentUtils,
+│               NavegacionUtils, SupabaseErrorHandler
+├── adapters/   NoticiasAdapter, VideosYoutubeAdapter, RevistasAdapter
+├── NoticiasActivity.kt · VideosYoutubeActivity.kt · RevistasActivity.kt
+└── MainActivity.kt   (Práctica 3)
+supabase/       scripts SQL (tablas + datos)
 ```
+
+## Cómo ejecutarlo
+
+1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de [`supabase/`](supabase/).
+2. Agrega a `local.properties` (ver [`local.properties.example`](local.properties.example)):
+   `SUPABASE_URL=...` y `SUPABASE_KEY=...` (clave anon/publishable).
+3. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.
 
 ## Capturas
 

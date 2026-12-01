@@ -2,47 +2,49 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    // Genera el código para convertir JSON <-> data class (@Serializable)
-    alias(libs.plugins.kotlin.serialization)
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// ---------------------------------------------------------------------------
-// Leemos las credenciales de Supabase desde local.properties (archivo que NO
-// se sube a GitHub) para no dejar la URL y la clave escritas en el código.
-// ---------------------------------------------------------------------------
-val localProperties = Properties().apply {
-    val archivo = rootProject.file("local.properties")
-    if (archivo.exists()) archivo.inputStream().use { load(it) }
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
 }
 
 android {
-    namespace = "ec.edu.uteq.practica4"
+    namespace = "com.example.practica1711"
     compileSdk {
         version = release(37)
-    }
-
-    defaultConfig {
-        applicationId = "ec.edu.uteq.practica4"
-        minSdk = 26
-        targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
-
-        // Quedan disponibles en Kotlin como BuildConfig.SUPABASE_URL / SUPABASE_KEY
-        buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
-        buildConfigField("String", "SUPABASE_KEY", "\"${localProperties.getProperty("SUPABASE_KEY", "")}\"")
     }
 
     buildFeatures {
         buildConfig = true
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
+    defaultConfig {
+        applicationId = "com.example.practica1711"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val supabaseUrl = localProperties.getProperty("SUPABASE_URL") ?: ""
+        val supabaseKey = localProperties.getProperty("SUPABASE_KEY") ?: ""
+
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
 
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -50,21 +52,20 @@ android {
 }
 
 dependencies {
-    // AndroidX + Material Design
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.6.0"))
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.ktor:ktor-client-android:3.5.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.2")
+    implementation("com.facebook.shimmer:shimmer:0.5.0")
+    // Práctica 4: Glide para cargar imágenes desde Internet
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
     implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.lifecycle.runtime.ktx) // lifecycleScope (corrutinas)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.material)
-
-    // Supabase (PostgREST = consultas a las tablas) + motor HTTP Ktor
-    implementation(platform(libs.supabase.bom))
-    implementation(libs.supabase.postgrest)
-    implementation(libs.ktor.client.android)
-
-    // Glide para cargar imágenes desde URL
-    implementation(libs.glide)
-
     testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
 }

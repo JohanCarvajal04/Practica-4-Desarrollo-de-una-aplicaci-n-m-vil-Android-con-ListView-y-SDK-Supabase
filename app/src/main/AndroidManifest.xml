@@ -1,35 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--suppress XmlUnregisteredTarget -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Necesario para consultar Supabase y descargar las imágenes con Glide -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.UteqInforma">
+        android:theme="@style/Theme.Practica1711">
 
-        <!-- Pantalla inicial: Noticias -->
+        <!-- Práctica 4: la app ahora inicia en Noticias -->
         <activity
-            android:name=".ui.NoticiasActivity"
+            android:name=".NoticiasActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
         <activity
-            android:name=".ui.VideosActivity"
+            android:name=".VideosYoutubeActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.RevistasActivity"
+            android:name=".RevistasActivity"
             android:exported="false" />
+
+        <!-- Práctica 3 (lista de alumnos): se abre desde la pestaña "Más" -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

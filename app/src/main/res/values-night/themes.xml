@@ -1,0 +1,9 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- La app usa siempre los colores claros institucionales (también en modo oscuro). -->
+    <style name="Base.Theme.Practica1711" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/uteq_verde</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/uteq_dorado</item>
+        <item name="android:windowBackground">@color/fondo_pantalla</item>
+    </style>
+</resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Una fila del ListView de revistas: portada a la IZQUIERDA, información a la DERECHA -->
+<!-- Diseño de UNA fila del ListView de revistas: portada a la IZQUIERDA, información a la DERECHA -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -10,10 +10,10 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/superficie"
-        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
         app:cardElevation="2dp"
-        app:strokeColor="@color/borde"
+        app:strokeColor="@color/borde_tarjeta"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -23,16 +23,16 @@
             android:orientation="horizontal"
             android:padding="12dp">
 
-            <!-- Izquierda: portada de la revista (proporción vertical tipo revista) -->
+            <!-- Izquierda: portada de la revista -->
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgPortada"
-                android:layout_width="96dp"
-                android:layout_height="128dp"
+                android:layout_width="95dp"
+                android:layout_height="125dp"
                 android:contentDescription="@string/desc_portada"
                 android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/Forma.Redondeada" />
+                app:shapeAppearanceOverlay="@style/ImagenRedondeada" />
 
-            <!-- Derecha: datos de la edición -->
+            <!-- Derecha: información de la edición -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -64,9 +64,9 @@
                     android:textColor="@color/texto_secundario"
                     android:textSize="14sp" />
 
-                <!-- Enlace para ver la revista (PDF en el navegador) -->
+                <!-- Enlace para ver la revista (PDF) -->
                 <LinearLayout
-                    android:id="@+id/btnVer"
+                    android:id="@+id/btnVerRevista"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -81,7 +81,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_pdf"
+                        android:src="@drawable/ic_uteq_pdf"
                         app:tint="@color/uteq_verde" />
 
                     <TextView
@@ -98,7 +98,7 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_abrir"
+                        android:src="@drawable/ic_uteq_enlace"
                         app:tint="@color/uteq_verde" />
                 </LinearLayout>
             </LinearLayout>

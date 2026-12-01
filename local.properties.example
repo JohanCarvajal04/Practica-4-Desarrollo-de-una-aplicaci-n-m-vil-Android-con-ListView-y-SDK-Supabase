@@ -1,6 +1,7 @@
-# Copia este archivo como "local.properties" (NO se sube a GitHub) y coloca tus datos.
-# sdk.dir lo agrega Android Studio automáticamente.
-#
-# Supabase -> Project Settings -> API (o botón "Connect"):
-SUPABASE_URL=https://TU-PROYECTO.supabase.co
-SUPABASE_KEY=TU_CLAVE_ANON_O_PUBLISHABLE
+# Copia este archivo como 'local.properties' y coloca tus credenciales reales:
+# Location of the SDK.
+# sdk.dir=/path/to/android/sdk
+
+# Supabase Credentials
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=your-supabase-key

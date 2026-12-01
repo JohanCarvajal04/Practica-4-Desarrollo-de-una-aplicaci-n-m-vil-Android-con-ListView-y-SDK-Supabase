@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "UteqInforma"
+rootProject.name = "Practica1711"
 include(":app")
