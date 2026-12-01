@@ -1,0 +1,734 @@
+# Guía paso a paso — App Android con ListView y SDK de Supabase
+
+Esta guía explica **qué se hizo y por qué** en cada etapa del desarrollo de la app *UTEQ Informa*,
+que muestra las noticias, los videos de resúmenes semanales y las revistas mensuales de la
+Universidad Técnica Estatal de Quevedo consultando una base de datos en **Supabase**.
+
+---
+
+## Índice
+
+0. [Qué vamos a construir](#0-qué-vamos-a-construir)
+1. [Preparar la base de datos en Supabase](#1-preparar-la-base-de-datos-en-supabase)
+2. [Crear el proyecto en Android Studio](#2-crear-el-proyecto-en-android-studio)
+3. [Configurar Gradle (dependencias)](#3-configurar-gradle-dependencias)
+4. [Guardar las credenciales de forma segura](#4-guardar-las-credenciales-de-forma-segura)
+5. [Permiso de Internet (AndroidManifest)](#5-permiso-de-internet-androidmanifest)
+6. [Modelos de datos (data class)](#6-modelos-de-datos-data-class)
+7. [Cliente de Supabase](#7-cliente-de-supabase)
+8. [Repositorio: las consultas](#8-repositorio-las-consultas)
+9. [Recursos: colores, textos, íconos](#9-recursos-colores-textos-íconos)
+10. [Layouts: pantalla y filas del ListView](#10-layouts-pantalla-y-filas-del-listview)
+11. [Adaptadores personalizados + Glide](#11-adaptadores-personalizados--glide)
+12. [Abrir enlaces con Intent](#12-abrir-enlaces-con-intent)
+13. [Activities: unir todo](#13-activities-unir-todo)
+14. [Ejecutar la app y tomar capturas](#14-ejecutar-la-app-y-tomar-capturas)
+15. [Subir a GitHub](#15-subir-a-github)
+16. [Problemas comunes](#16-problemas-comunes)
+
+---
+
+## 0. Qué vamos a construir
+
+| Pantalla | Tabla de Supabase | Qué muestra cada fila | Orden |
+|---|---|---|---|
+| **Noticias** | `noticias` | categoría, titular, portada, fecha, enlace | `fecha_publicacion` desc, 10 registros |
+| **Videos** | `videos_youtube` | título, portada, fecha, enlace | `fecha_publicacion` desc, 10 registros |
+| **Revistas** | `revistas` | portada (izquierda), título, año, mes, enlace (derecha) | `anio` desc, `mes` desc, 10 registros |
+
+Tecnologías: **Kotlin**, **ListView + BaseAdapter** (adaptadores personalizados),
+**supabase-kt** (SDK oficial de la comunidad para Kotlin), **Glide** (imágenes) e
+**Intents** (abrir navegador / YouTube).
+
+### Estructura final del proyecto
+
+```
+app/src/main/
+├── AndroidManifest.xml
+├── java/ec/edu/uteq/practica4/
+│   ├── data/
+│   │   ├── SupabaseProvider.kt     ← crea el cliente de Supabase (una sola vez)
+│   │   └── UteqRepository.kt       ← las 3 consultas a las tablas
+│   ├── model/
+│   │   ├── Noticia.kt              ← una fila de "noticias"
+│   │   ├── Video.kt                ← una fila de "videos_youtube"
+│   │   └── Revista.kt              ← una fila de "revistas"
+│   ├── adapter/
+│   │   ├── NoticiaAdapter.kt       ← convierte Noticia → vista de la fila
+│   │   ├── VideoAdapter.kt
+│   │   └── RevistaAdapter.kt
+│   ├── ui/
+│   │   ├── BaseListaActivity.kt    ← lógica común (carga, errores, navegación)
+│   │   ├── NoticiasActivity.kt     ← pantalla de inicio
+│   │   ├── VideosActivity.kt
+│   │   └── RevistasActivity.kt
+│   └── util/
+│       ├── Enlaces.kt              ← abrir URL con Intent
+│       └── Formato.kt              ← fechas y meses en español
+└── res/
+    ├── layout/   activity_lista, layout_encabezado, item_noticia, item_video, item_revista
+    ├── drawable/ íconos vectoriales y fondos
+    ├── menu/     menu_navegacion (barra inferior)
+    └── values/   colors, strings, themes
+supabase/        ← scripts SQL de la base de datos
+```
+
+### Flujo de datos (de la BD a la pantalla)
+
+```
+Supabase (PostgreSQL)
+      │  HTTP / JSON  (PostgREST)
+      ▼
+SupabaseProvider.client ──► UteqRepository.obtenerNoticias()  → List<Noticia>
+                                         │
+                                         ▼
+                         NoticiasActivity (corrutina en lifecycleScope)
+                                         │
+                                         ▼
+                         NoticiaAdapter (BaseAdapter) ──► ListView
+                                         │                    │
+                                     Glide (imagen)     Intent (enlace)
+```
+
+---
+
+## 1. Preparar la base de datos en Supabase
+
+### 1.1 Crear el proyecto
+
+1. Entra a <https://supabase.com> e inicia sesión (puedes usar tu cuenta de GitHub).
+2. **New project** → elige un nombre (por ejemplo `uteq-noticias`), una contraseña para la base
+   de datos y la región más cercana (por ejemplo *South America (São Paulo)*).
+3. Espera 1–2 minutos a que el proyecto termine de crearse.
+
+### 1.2 Crear las tablas
+
+En el menú lateral abre **SQL Editor → New query**, pega el contenido de
+[`supabase/01_uteq_tablas.sql`](supabase/01_uteq_tablas.sql) y pulsa **Run**.
+
+¿Qué hace ese script? Por cada tabla (`noticias`, `videos_youtube`, `revistas`, y otras tres que
+no usamos en esta práctica):
+
+```sql
+CREATE TABLE public.noticias (
+  id bigint generated by default as identity primary key,  -- autoincremental
+  titulo text, categoria text, fecha_publicacion date,
+  url text, imagen text,
+  datos_api jsonb not null unique                           -- JSON original de la API UTEQ
+);
+ALTER TABLE public.noticias ENABLE ROW LEVEL SECURITY;      -- activa la seguridad por filas
+REVOKE ALL ON public.noticias FROM anon, authenticated;     -- quita todos los permisos…
+GRANT SELECT ON public.noticias TO anon, authenticated;     -- …y solo permite LEER
+CREATE POLICY lectura_publica ON public.noticias
+  FOR SELECT TO anon, authenticated USING (true);           -- cualquiera puede leer todas las filas
+```
+
+> **¿Por qué importa RLS?** Nuestra app usa la clave *pública* (anon). Gracias a estas políticas,
+> con esa clave **solo se puede leer**: nadie podría borrar o modificar datos desde la app.
+> Si olvidas la política, la consulta devuelve una lista **vacía** (no da error).
+
+### 1.3 Insertar los datos
+
+Repite lo mismo (New query → pegar → Run) con cada script, **en este orden**:
+
+| Script | Registros |
+|---|---|
+| [`02_uteq_insert_noticias_37.sql`](supabase/02_uteq_insert_noticias_37.sql) | 37 noticias |
+| [`03_uteq_insert_videos_youtube_100.sql`](supabase/03_uteq_insert_videos_youtube_100.sql) | 100 videos |
+| [`04_uteq_insert_revistas_70.sql`](supabase/04_uteq_insert_revistas_70.sql) | 70 revistas |
+
+Verifica en **Table Editor** que cada tabla tenga sus filas.
+
+> Nota: el script de videos trae un registro con fecha `0026-11-17` (error de origen; debería ser
+> 2026). Como ordenamos de más nuevo a más antiguo, queda al final y no aparece entre los 10
+> primeros. Si quieres corregirlo:
+> `UPDATE public.videos_youtube SET fecha_publicacion = '2026-11-17' WHERE fecha_publicacion = '0026-11-17';`
+
+### 1.4 Copiar la URL y la clave
+
+En **Project Settings → API Keys** (o el botón **Connect** de la parte superior) copia:
+
+- **Project URL** → algo como `https://abcdxyz.supabase.co`
+- **Clave pública**: la `anon` `public` (pestaña *Legacy API keys*) o la `publishable`
+  (`sb_publishable_...`).
+
+> ⚠️ **Nunca** uses la clave `service_role` / `secret` en una app móvil: ignora RLS y daría
+> control total de la base de datos a cualquiera que descompile el APK.
+
+---
+
+## 2. Crear el proyecto en Android Studio
+
+1. **File → New → New Project → Empty Views Activity** (la plantilla con XML, *no* la de Compose,
+   porque vamos a usar `ListView`).
+2. Datos usados:
+   - *Name*: `UteqInforma`
+   - *Package name*: `ec.edu.uteq.practica4`
+   - *Language*: **Kotlin**
+   - *Minimum SDK*: **API 26** (Android 8.0) — nos permite usar `java.time` para fechas sin
+     librerías extra.
+   - *Build configuration language*: **Kotlin DSL (build.gradle.kts)**
+3. Android Studio genera `MainActivity`; en este proyecto la reemplazamos por las tres Activities
+   de la carpeta `ui/` (ver paso 13).
+
+---
+
+## 3. Configurar Gradle (dependencias)
+
+### 3.1 Catálogo de versiones — [`gradle/libs.versions.toml`](gradle/libs.versions.toml)
+
+Es un archivo central donde se declaran **todas** las versiones. Así, si mañana actualizas
+Supabase, cambias un solo número. Las librerías nuevas que agregamos:
+
+```toml
+[versions]
+supabase = "3.6.0"
+ktor = "3.5.0"
+glide = "4.16.0"
+lifecycle = "2.9.2"
+kotlin = "2.2.21"
+
+[libraries]
+supabase-bom       = { group = "io.github.jan-tennert.supabase", name = "bom", version.ref = "supabase" }
+supabase-postgrest = { group = "io.github.jan-tennert.supabase", name = "postgrest-kt" }
+ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
+glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+
+[plugins]
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+```
+
+Qué es cada una:
+
+| Librería | Para qué sirve |
+|---|---|
+| `supabase-bom` | *Bill of Materials*: fija versiones compatibles de todos los módulos de Supabase. Por eso `postgrest-kt` no lleva versión. |
+| `postgrest-kt` | Módulo que hace las consultas `SELECT` a las tablas (PostgREST es la API REST que Supabase genera automáticamente sobre PostgreSQL). |
+| `ktor-client-android` | Motor HTTP. El SDK de Supabase usa Ktor para hacer las peticiones; hay que indicarle cuál usar en Android. |
+| `glide` | Descarga imágenes desde URL, las guarda en caché y las pone en un `ImageView`. |
+| `lifecycle-runtime-ktx` | Da `lifecycleScope`, para lanzar corrutinas atadas al ciclo de vida de la Activity. |
+| plugin `kotlin-serialization` | Genera en compilación el código que convierte JSON ↔ `data class` (`@Serializable`). Supabase lo necesita para `decodeList<Noticia>()`. |
+
+### 3.2 [`build.gradle.kts`](build.gradle.kts) (raíz)
+
+```kotlin
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
+}
+```
+
+`apply false` = "descarga el plugin pero no lo apliques aquí"; se aplica en el módulo `app`.
+
+### 3.3 [`app/build.gradle.kts`](app/build.gradle.kts)
+
+```kotlin
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.serialization)
+}
+...
+dependencies {
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.postgrest)
+    implementation(libs.ktor.client.android)
+    implementation(libs.glide)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    ...
+}
+```
+
+Después de editar, pulsa **Sync Now** (barra amarilla arriba) para que Gradle descargue todo.
+
+> Este proyecto usa AGP 9.x, que trae soporte de Kotlin **integrado**: por eso no aparece el
+> plugin `org.jetbrains.kotlin.android`.
+
+---
+
+## 4. Guardar las credenciales de forma segura
+
+No escribimos la URL ni la clave directamente en el código (terminarían publicadas en GitHub).
+Las ponemos en **`local.properties`**, archivo que Android Studio crea en la raíz y que está en
+`.gitignore`:
+
+```properties
+sdk.dir=C\:\\Users\\TU_USUARIO\\AppData\\Local\\Android\\Sdk
+SUPABASE_URL=https://abcdxyz.supabase.co
+SUPABASE_KEY=eyJhbGciOi...   (o sb_publishable_...)
+```
+
+En `app/build.gradle.kts` leemos ese archivo y generamos constantes en la clase `BuildConfig`:
+
+```kotlin
+val localProperties = Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+
+android {
+    defaultConfig {
+        buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${localProperties.getProperty("SUPABASE_KEY", "")}\"")
+    }
+    buildFeatures { buildConfig = true }   // necesario para que se genere BuildConfig
+}
+```
+
+Al compilar, Gradle crea `BuildConfig.SUPABASE_URL` y `BuildConfig.SUPABASE_KEY`, que usamos en
+Kotlin. En el repo dejamos [`local.properties.example`](local.properties.example) como plantilla.
+
+> Si cambias `local.properties`, haz **Build → Rebuild Project** para regenerar `BuildConfig`.
+
+---
+
+## 5. Permiso de Internet (AndroidManifest)
+
+[`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+Sin este permiso, ni Supabase ni Glide pueden conectarse (la app falla con
+`SecurityException` / "permission denied"). También registramos las tres Activities; solo
+`NoticiasActivity` tiene el `intent-filter` `MAIN/LAUNCHER`, por eso es la que abre al tocar el
+ícono.
+
+---
+
+## 6. Modelos de datos (data class)
+
+Cada tabla se representa con una `data class`. Ejemplo,
+[`model/Noticia.kt`](app/src/main/java/ec/edu/uteq/practica4/model/Noticia.kt):
+
+```kotlin
+@Serializable
+data class Noticia(
+    val id: Long,
+    val titulo: String? = null,
+    val categoria: String? = null,
+    @SerialName("fecha_publicacion") val fechaPublicacion: String? = null,
+    val url: String? = null,
+    val imagen: String? = null
+)
+```
+
+- `@Serializable`: el plugin de serialización genera el código para crear un `Noticia` a partir
+  del JSON que devuelve Supabase: `{"id":1,"titulo":"...","fecha_publicacion":"2026-08-06",...}`.
+- `@SerialName("fecha_publicacion")`: en la BD la columna usa *snake_case*; en Kotlin usamos
+  *camelCase* (`fechaPublicacion`). Esta anotación los empareja.
+- Los campos son **nullable** (`String?`) con valor por defecto, porque en la tabla las columnas
+  admiten `NULL`. Si un valor llega nulo y el campo no fuese nullable, la app fallaría al
+  decodificar.
+- No incluimos la columna `datos_api` porque no la mostramos.
+
+`Video.kt` y `Revista.kt` siguen la misma idea (`Revista` tiene `anio: Int?` y `mes: Int?`).
+
+---
+
+## 7. Cliente de Supabase
+
+[`data/SupabaseProvider.kt`](app/src/main/java/ec/edu/uteq/practica4/data/SupabaseProvider.kt):
+
+```kotlin
+object SupabaseProvider {
+    val estaConfigurado: Boolean
+        get() = BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_KEY.isNotBlank()
+
+    val client: SupabaseClient by lazy {
+        createSupabaseClient(
+            supabaseUrl = BuildConfig.SUPABASE_URL,
+            supabaseKey = BuildConfig.SUPABASE_KEY
+        ) {
+            install(Postgrest)
+        }
+    }
+}
+```
+
+- `object` = **singleton**: existe una sola instancia en toda la app. Crear un cliente cuesta
+  (abre conexiones HTTP), así que no queremos uno por pantalla.
+- `by lazy` = el cliente se crea la **primera vez** que se usa, no al abrir la app.
+- `install(Postgrest)` = activamos el módulo de base de datos. (Supabase tiene otros: Auth,
+  Storage, Realtime… que aquí no necesitamos.)
+- `estaConfigurado` permite mostrar un mensaje claro si olvidaste llenar `local.properties`.
+
+---
+
+## 8. Repositorio: las consultas
+
+[`data/UteqRepository.kt`](app/src/main/java/ec/edu/uteq/practica4/data/UteqRepository.kt)
+concentra todas las consultas. Así las Activities no necesitan saber nada de Supabase.
+
+```kotlin
+suspend fun obtenerNoticias(): List<Noticia> =
+    db.from("noticias")
+        .select(columns = Columns.list("id", "titulo", "categoria", "fecha_publicacion", "url", "imagen")) {
+            order("fecha_publicacion", Order.DESCENDING)
+            limit(10)
+        }
+        .decodeList<Noticia>()
+```
+
+Línea por línea:
+
+| Código | Equivalente SQL / significado |
+|---|---|
+| `from("noticias")` | `FROM noticias` |
+| `select(Columns.list(...))` | `SELECT id, titulo, ...` — pedimos solo las columnas que usamos (evitamos descargar el JSON `datos_api`). |
+| `order("fecha_publicacion", Order.DESCENDING)` | `ORDER BY fecha_publicacion DESC` — las más recientes primero. |
+| `limit(10)` | `LIMIT 10` — solo las últimas 10. |
+| `decodeList<Noticia>()` | Convierte el JSON recibido en `List<Noticia>`. |
+
+Para las revistas ordenamos por dos columnas (`ORDER BY anio DESC, mes DESC`):
+
+```kotlin
+order("anio", Order.DESCENDING)
+order("mes", Order.DESCENDING)
+```
+
+**¿Por qué `suspend`?** Una consulta por Internet tarda (cientos de milisegundos o más). Si se
+hiciera en el hilo principal, la pantalla se congelaría y Android lanzaría
+`NetworkOnMainThreadException`. Las funciones `suspend` se ejecutan dentro de una **corrutina**:
+la función "se pausa" mientras espera la respuesta, sin bloquear la interfaz.
+
+---
+
+## 9. Recursos: colores, textos, íconos
+
+- [`values/colors.xml`](app/src/main/res/values/colors.xml): colores institucionales —
+  verde UTEQ `#0B6B3A`, verde oscuro `#064A27` y dorado `#F2B705` — más grises de apoyo y el rojo
+  de YouTube para los enlaces de video.
+- [`values/themes.xml`](app/src/main/res/values/themes.xml): tema `Material3.Light.NoActionBar`
+  con `colorPrimary` = verde UTEQ (lo usan los botones y la barra de navegación). Define también
+  el estilo `Forma.Redondeada` (esquinas de 12 dp para las imágenes).
+- [`values/strings.xml`](app/src/main/res/values/strings.xml): todos los textos visibles.
+  Tenerlos aquí (y no "quemados" en el código) facilita traducir y corregir. Usamos
+  marcadores como `Año: %1$s` que se completan con `getString(R.string.formato_anio, "2026")`.
+- `drawable/ic_*.xml`: íconos **vectoriales** (Material Icons). Se ven nítidos en cualquier
+  pantalla y se colorean con `app:tint`.
+- `drawable/bg_*.xml`: fondos hechos con `<shape>` (degradado del encabezado, chip de categoría,
+  círculo del botón *play*, etc.).
+- [`menu/menu_navegacion.xml`](app/src/main/res/menu/menu_navegacion.xml): las 3 opciones de la
+  barra inferior.
+
+---
+
+## 10. Layouts: pantalla y filas del ListView
+
+### 10.1 Pantalla — [`activity_lista.xml`](app/src/main/res/layout/activity_lista.xml)
+
+Las tres pantallas tienen la misma estructura, así que comparten **un solo layout**:
+
+```
+LinearLayout (vertical)
+├── <include layout_encabezado>        ← logo, título, línea dorada
+├── FrameLayout (ocupa el resto: layout_weight=1)
+│   ├── ListView        @id/lista               ← los datos
+│   ├── ProgressBar     @id/progreso            ← mientras carga
+│   └── LinearLayout    @id/contenedorMensaje   ← error / vacío + botón Reintentar
+└── BottomNavigationView @id/navegacion         ← Noticias | Videos | Revistas
+```
+
+En el `FrameLayout` las tres vistas están superpuestas; desde Kotlin mostramos solo una a la vez
+cambiando `visibility` (`VISIBLE` / `GONE`).
+
+El `ListView` usa `android:divider="@null"` porque cada fila ya es una tarjeta separada.
+
+### 10.2 Encabezado — [`layout_encabezado.xml`](app/src/main/res/layout/layout_encabezado.xml)
+
+Fondo verde con degradado y esquinas inferiores redondeadas, un círculo blanco con borde dorado
+con las siglas **UTEQ**, el título de la pantalla (`@id/txtTituloPantalla`, se cambia desde
+código) y el nombre de la universidad.
+
+### 10.3 Filas (un XML por tipo de elemento)
+
+Cada fila es un `MaterialCardView` (tarjeta con esquinas redondeadas y sombra) envuelto en un
+`FrameLayout`.
+
+> **¿Por qué el `FrameLayout` exterior?** El `ListView` **ignora los márgenes** de la vista raíz
+> de cada fila. Para separar las tarjetas usamos el *padding* del `FrameLayout`.
+
+| Archivo | Contenido (en orden) |
+|---|---|
+| [`item_noticia.xml`](app/src/main/res/layout/item_noticia.xml) | chip de **categoría** → **titular** (máx. 3 líneas) → **portada** 180 dp → 📅 **fecha** → **"Leer noticia completa"** + URL + ícono ↗ |
+| [`item_video.xml`](app/src/main/res/layout/item_video.xml) | **título** → **portada** con botón ▶ rojo encima → 📅 **fecha** → **"Reproducir video en YouTube"** + URL |
+| [`item_revista.xml`](app/src/main/res/layout/item_revista.xml) | `LinearLayout horizontal`: **portada** 96×128 dp a la **izquierda**; a la **derecha** título, mes, año y **"Ver revista PDF"** |
+
+Detalles:
+- Las imágenes son `ShapeableImageView` con `app:shapeAppearanceOverlay="@style/Forma.Redondeada"`
+  → esquinas redondeadas sin código extra.
+- Las zonas de enlace son `LinearLayout` con `clickable="true"` y
+  `background="?attr/selectableItemBackground"` (efecto *ripple* al tocar).
+- `ellipsize="end"` + `maxLines` recorta textos largos con "…".
+
+---
+
+## 11. Adaptadores personalizados + Glide
+
+Un `ListView` no sabe dibujar una `Noticia`. El **adaptador** es el "traductor": recibe la
+lista de datos y produce la vista de cada fila. Extendemos `BaseAdapter` e implementamos 4
+métodos ([`NoticiaAdapter.kt`](app/src/main/java/ec/edu/uteq/practica4/adapter/NoticiaAdapter.kt)):
+
+```kotlin
+class NoticiaAdapter(private val context: Context, private val noticias: List<Noticia>) : BaseAdapter() {
+
+    override fun getCount() = noticias.size              // ¿cuántas filas?
+    override fun getItem(position: Int) = noticias[position]   // ¿qué dato en la fila N?
+    override fun getItemId(position: Int) = noticias[position].id
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        // 1. Reciclar o inflar
+        val vista: View
+        val holder: ViewHolder
+        if (convertView == null) {
+            vista = inflater.inflate(R.layout.item_noticia, parent, false)
+            holder = ViewHolder(vista)
+            vista.tag = holder
+        } else {
+            vista = convertView
+            holder = convertView.tag as ViewHolder
+        }
+
+        // 2. Rellenar con los datos
+        val noticia = getItem(position)
+        holder.categoria.text = noticia.categoria ?: "General"
+        holder.titulo.text = noticia.titulo?.trim()
+        holder.fecha.text = Formato.fecha(noticia.fechaPublicacion)
+        holder.enlace.text = noticia.url
+
+        // 3. Imagen con Glide
+        Glide.with(context)
+            .load(noticia.imagen)
+            .placeholder(R.drawable.bg_imagen_placeholder)
+            .error(R.drawable.bg_imagen_placeholder)
+            .centerCrop()
+            .into(holder.portada)
+
+        // 4. Evento del enlace
+        holder.btnLeer.setOnClickListener { context.abrirEnlace(noticia.url) }
+        return vista
+    }
+}
+```
+
+### 11.1 Reciclaje de vistas y patrón ViewHolder
+
+Si hay 10 noticias pero en pantalla caben 2, Android **no crea 10 vistas**: crea las visibles y,
+al hacer scroll, nos devuelve en `convertView` una fila que salió de la pantalla para que la
+**reutilicemos**.
+
+- `convertView == null` → no hay nada que reciclar: **inflamos** el XML (operación costosa).
+- `convertView != null` → reutilizamos esa vista y solo cambiamos los textos/imagen.
+
+`findViewById` también es costoso, así que el **ViewHolder** guarda las referencias a los
+`TextView`/`ImageView` de la fila y lo colgamos en `vista.tag`. Al reciclar, lo recuperamos con
+`convertView.tag as ViewHolder` sin volver a buscar nada. Resultado: scroll fluido.
+
+En `VideoAdapter` y `RevistaAdapter` se hace lo mismo con una sintaxis más corta:
+
+```kotlin
+val vista = convertView ?: inflater.inflate(R.layout.item_video, parent, false).also { it.tag = ViewHolder(it) }
+val holder = vista.tag as ViewHolder
+```
+
+### 11.2 Glide
+
+- `with(context)`: Glide se ata al ciclo de vida (si cierras la pantalla, cancela descargas).
+- `load(url)`: la URL de la imagen que vino de Supabase (soporta JPG, PNG y WEBP).
+- `placeholder(...)`: lo que se ve **mientras** descarga (un rectángulo gris).
+- `error(...)`: lo que se ve si la descarga **falla**.
+- `centerCrop()`: escala la imagen para cubrir todo el `ImageView` recortando lo que sobre.
+- `into(imageView)`: dónde ponerla.
+
+Glide además guarda las imágenes en **caché** (memoria y disco): al volver a hacer scroll no las
+descarga de nuevo. Y como reciclamos filas, Glide cancela automáticamente la carga anterior
+asociada a ese `ImageView`, evitando que aparezca la imagen de otra noticia.
+
+### 11.3 Particularidades de cada adaptador
+
+- **VideoAdapter**: el mismo `OnClickListener` se asigna a la portada **y** al enlace, como pide
+  el enunciado ("al seleccionar el enlace o la portada").
+- **RevistaAdapter**: convierte el número de mes en nombre con `Formato.mes(9)` → "Septiembre" y
+  arma los textos con `getString(R.string.formato_mes, ...)`.
+
+### 11.4 Formato de fechas — [`util/Formato.kt`](app/src/main/java/ec/edu/uteq/practica4/util/Formato.kt)
+
+Supabase devuelve la fecha como texto ISO (`"2026-08-06"`). La convertimos con `java.time`:
+
+```kotlin
+LocalDate.parse("2026-08-06").format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-EC")))
+// → "6 de agosto de 2026"
+```
+
+Si la fecha viniera mal formada, devolvemos el texto original en lugar de cerrar la app.
+
+---
+
+## 12. Abrir enlaces con Intent
+
+[`util/Enlaces.kt`](app/src/main/java/ec/edu/uteq/practica4/util/Enlaces.kt):
+
+```kotlin
+fun Context.abrirEnlace(url: String?) {
+    if (url.isNullOrBlank()) { Toast...; return }
+    val intent = Intent(Intent.ACTION_VIEW, url.trim().toUri())
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.sin_app_para_enlace, Toast.LENGTH_SHORT).show()
+    }
+}
+```
+
+- Es una **función de extensión** de `Context`: se puede llamar como `context.abrirEnlace(url)`
+  desde cualquier adaptador o Activity.
+- **Intent implícito**: no decimos *qué* app abrir, sino *qué acción* queremos (`ACTION_VIEW`,
+  "ver esto") y el dato (la URL). Android elige la app adecuada:
+  - noticia (`https://uteq.edu.ec/...`) → **navegador**;
+  - video (`https://www.youtube.com/shorts/...`) → **app de YouTube** si está instalada, si no
+    el navegador;
+  - revista (`...pdf`) → navegador o visor de PDF.
+- `try/catch ActivityNotFoundException`: si no existe ninguna app capaz de abrirlo, mostramos un
+  aviso en vez de que la app se cierre.
+
+En contraste, para navegar **entre nuestras pantallas** usamos un **Intent explícito**
+(`Intent(this, VideosActivity::class.java)`), donde sí indicamos la clase exacta.
+
+---
+
+## 13. Activities: unir todo
+
+### 13.1 Clase base — [`ui/BaseListaActivity.kt`](app/src/main/java/ec/edu/uteq/practica4/ui/BaseListaActivity.kt)
+
+Las tres pantallas hacen exactamente lo mismo, solo cambia *qué* consultan y *qué* adaptador
+usan. Para no repetir código creamos una clase **abstracta y genérica** (`<T>` = Noticia, Video
+o Revista):
+
+```kotlin
+abstract class BaseListaActivity<T> : AppCompatActivity() {
+    protected abstract val titulo: Int                       // texto del encabezado
+    protected abstract val opcionMenu: Int                   // opción de la barra inferior
+    protected abstract suspend fun cargarDatos(): List<T>    // consulta a Supabase
+    protected abstract fun crearAdapter(datos: List<T>): BaseAdapter
+    ...
+}
+```
+
+Lo que hace en `onCreate`:
+
+1. `enableEdgeToEdge(...)` + `setContentView(R.layout.activity_lista)`.
+2. Obtiene las vistas con `findViewById` y pone el título.
+3. `ajustarBordesDePantalla()`: con *edge-to-edge* la app se dibuja detrás de la barra de
+   estado; con `WindowInsets` agregamos al encabezado un padding superior igual a la altura de esa
+   barra para que el logo no quede tapado.
+4. `configurarNavegacion()`: al tocar otra opción de la barra inferior lanza la Activity
+   correspondiente con `FLAG_ACTIVITY_REORDER_TO_FRONT` (si esa pantalla ya estaba abierta, la
+   trae al frente en vez de crear otra y volver a consultar).
+5. `cargar()`.
+
+El corazón — `cargar()`:
+
+```kotlin
+private fun cargar() {
+    if (!SupabaseProvider.estaConfigurado) { mostrarMensaje(...); return }
+    mostrarCargando()                                   // ProgressBar visible
+    lifecycleScope.launch {                             // corrutina
+        try {
+            val datos = cargarDatos()                   // ← petición a Supabase (suspend)
+            if (datos.isEmpty()) mostrarMensaje(getString(R.string.lista_vacia))
+            else {
+                lista.adapter = crearAdapter(datos)     // ← el ListView recibe su adaptador
+                mostrarLista()
+            }
+        } catch (e: CancellationException) { throw e }
+          catch (e: RestException)        { mostrarMensaje("Supabase respondió con un error: ...") }
+          catch (e: HttpRequestException) { mostrarMensaje("No se pudo conectar...") }
+          catch (e: Exception)            { mostrarMensaje("Error inesperado: ...") }
+    }
+}
+```
+
+- `lifecycleScope.launch { }`: inicia una corrutina ligada a la Activity. Si el usuario cierra
+  la pantalla antes de que llegue la respuesta, la corrutina se **cancela sola** (sin fugas de
+  memoria ni actualizaciones a vistas destruidas).
+- Al volver de `cargarDatos()` seguimos en el hilo principal, así que podemos tocar las vistas
+  directamente.
+- Tipos de error que distinguimos:
+  - `RestException`: el servidor respondió con error (tabla mal escrita, clave inválida…).
+  - `HttpRequestException`: no hubo conexión (sin Internet, URL incorrecta).
+  - `CancellationException`: no es un error real, se relanza para que la corrutina termine bien.
+- El botón **Reintentar** vuelve a llamar a `cargar()`.
+
+### 13.2 Las tres pantallas
+
+Gracias a la clase base, cada pantalla son unas pocas líneas.
+[`NoticiasActivity.kt`](app/src/main/java/ec/edu/uteq/practica4/ui/NoticiasActivity.kt):
+
+```kotlin
+class NoticiasActivity : BaseListaActivity<Noticia>() {
+    override val titulo = R.string.titulo_noticias
+    override val opcionMenu = R.id.nav_noticias
+    override suspend fun cargarDatos(): List<Noticia> = UteqRepository.obtenerNoticias()
+    override fun crearAdapter(datos: List<Noticia>): BaseAdapter = NoticiaAdapter(this, datos)
+}
+```
+
+[`VideosActivity.kt`](app/src/main/java/ec/edu/uteq/practica4/ui/VideosActivity.kt) y
+[`RevistasActivity.kt`](app/src/main/java/ec/edu/uteq/practica4/ui/RevistasActivity.kt) son
+iguales con su tabla, título y adaptador.
+
+---
+
+## 14. Ejecutar la app y tomar capturas
+
+1. Clona el repo y ábrelo en Android Studio (**File → Open**, carpeta raíz).
+2. Copia `local.properties.example` como `local.properties` (o agrega las dos líneas al
+   `local.properties` existente) con tu `SUPABASE_URL` y `SUPABASE_KEY`.
+3. **Sync Project with Gradle Files** y luego **Run ▶** en un emulador o celular con Internet.
+4. Comprueba:
+   - **Noticias**: 10 tarjetas, la primera es la más reciente; al tocar "Leer noticia completa"
+     se abre el navegador.
+   - **Videos**: 10 videos; tocar la portada o el enlace abre YouTube.
+   - **Revistas**: 10 ediciones (Octubre 2026, Septiembre 2026, …) con la portada a la izquierda;
+     "Ver revista PDF" abre el PDF.
+5. Capturas: en el emulador, botón de cámara de la barra lateral (o `Ctrl+S`); en Android Studio,
+   *Running Devices → Take screenshot*. Guárdalas en [`docs/capturas/`](docs/capturas/) con los
+   nombres `noticias.png`, `videos.png` y `revistas.png` (el README ya las referencia).
+
+Desde terminal también puedes compilar:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## 15. Subir a GitHub
+
+```powershell
+git add .
+git commit -m "App UTEQ Informa: ListView + Supabase + Glide"
+git push origin main
+```
+
+Revisa que **`local.properties` NO aparezca** en `git status` (está en `.gitignore`), para no
+publicar tu clave.
+
+---
+
+## 16. Problemas comunes
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| Mensaje "Falta configurar Supabase" | `local.properties` sin `SUPABASE_URL`/`SUPABASE_KEY` | Agrégalas y haz *Rebuild Project*. |
+| "No se pudo conectar con Supabase" | Sin Internet en el emulador, o URL mal escrita | Prueba abrir una web en el emulador; revisa que la URL empiece con `https://` y termine en `.supabase.co`. |
+| "Supabase respondió con un error: Invalid API key" | Clave incorrecta o con espacios | Copia de nuevo la clave `anon`/`publishable`. |
+| "relation public.noticias does not exist" | No se ejecutó `01_uteq_tablas.sql` | Ejecútalo en el SQL Editor. |
+| "No hay registros para mostrar" | Tablas vacías **o** falta la política RLS | Ejecuta los inserts; verifica la política `lectura_publica`. |
+| Error al decodificar (`SerializationException`) | Un campo no nullable recibió `null`, o nombre de columna distinto | Usa tipos `String?` y `@SerialName` con el nombre exacto de la columna. |
+| Imágenes grises | Sin Internet, o URL de imagen rota | Glide muestra el *placeholder*; el resto de la app sigue funcionando. |
+| `Unresolved reference: BuildConfig` | `buildConfig = true` falta en `buildFeatures` | Agrégalo y sincroniza. |

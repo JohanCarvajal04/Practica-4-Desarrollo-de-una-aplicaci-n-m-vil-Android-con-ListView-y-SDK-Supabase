@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.UteqInforma" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/uteq_verde</item>
+        <item name="colorOnPrimary">@color/blanco</item>
+        <item name="colorPrimaryContainer">@color/uteq_verde_claro</item>
+        <item name="colorOnPrimaryContainer">@color/uteq_verde_oscuro</item>
+        <item name="colorSecondary">@color/uteq_dorado</item>
+        <item name="colorSecondaryContainer">@color/uteq_verde_claro</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+
+    <!-- Esquinas redondeadas reutilizables para imágenes (ShapeableImageView) -->
+    <style name="Forma.Redondeada" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+</resources>
