@@ -16,12 +16,6 @@
         <item name="cornerSize">14dp</item>
     </style>
 
-    <!-- Foto circular del alumno -->
-    <style name="ImagenCircular" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
-
     <!-- Texto de las pestañas superiores -->
     <style name="TextoPestana">
         <item name="android:layout_width">wrap_content</item>
