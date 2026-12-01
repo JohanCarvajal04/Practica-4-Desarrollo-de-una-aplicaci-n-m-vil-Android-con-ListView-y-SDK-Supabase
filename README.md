@@ -12,8 +12,6 @@ con adaptadores personalizados.
 | Revistas | `RevistasActivity` | `revistas` | Últimas 10: portada a la izquierda; título, mes, año y enlace al PDF |
 | Más | `MainActivity` | `alumnos`, `materias` | Lista de alumnos con desplegables de semestre y materia |
 
-📘 **Explicación del desarrollo paso a paso:** [documentacion/GUIA_PASO_A_PASO.md](documentacion/GUIA_PASO_A_PASO.md)
-
 ## Tecnologías
 
 - Kotlin · Android Studio · AGP 9.5 · minSdk 26 / targetSdk 37
@@ -32,23 +30,16 @@ app/src/main/java/com/example/practica1711/
 ├── adapters/   NoticiasAdapter, VideosYoutubeAdapter, RevistasAdapter, AlumnoAdapter
 ├── NoticiasActivity.kt · VideosYoutubeActivity.kt · RevistasActivity.kt
 └── MainActivity.kt   (alumnos)
-documentacion/
-├── GUIA_PASO_A_PASO.md
-├── capturas/   evidencias de las pantallas
-└── sql/        scripts de Supabase (tablas + datos)
 ```
 
 ## Cómo ejecutarlo
 
-1. En el *SQL Editor* de Supabase ejecuta en orden los scripts de
-   [`documentacion/sql/`](documentacion/sql/) (01 a 05; el 05 crea la tabla `materias` para la
-   pantalla de alumnos).
-2. Agrega a `local.properties` (ver [`local.properties.example`](local.properties.example)):
+1. Agrega a `local.properties` (ver [`local.properties.example`](local.properties.example)):
    `SUPABASE_URL=...` y `SUPABASE_KEY=...` (clave anon/publishable).
-3. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.
+2. Abre el proyecto en Android Studio, sincroniza Gradle y pulsa **Run ▶**.
 
 ## Capturas
 
 | Noticias | Videos | Revistas | Alumnos |
 |---|---|---|---|
-| ![Noticias](documentacion/capturas/noticias.png) | ![Videos](documentacion/capturas/videos.png) | ![Revistas](documentacion/capturas/revistas.png) | ![Alumnos](documentacion/capturas/alumnos.png) |
+| ![Noticias](capturas/noticias.png) | ![Videos](capturas/videos.png) | ![Revistas](capturas/revistas.png) | ![Alumnos](capturas/alumnos.png) |
