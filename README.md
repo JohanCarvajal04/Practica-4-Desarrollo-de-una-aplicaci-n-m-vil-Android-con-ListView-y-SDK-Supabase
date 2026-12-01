@@ -40,6 +40,10 @@ app/src/main/java/com/example/practica1711/
 
 ## Capturas
 
-| Noticias | Videos | Revistas | Alumnos |
-|---|---|---|---|
-| ![Noticias](capturas/noticias.png) | ![Videos](capturas/videos.png) | ![Revistas](capturas/revistas.png) | ![Alumnos](capturas/alumnos.png) |
+| Noticias | Videos |
+|---|---|
+| ![Noticias](app/src/main/res/drawable/evidencia_noticias.png) | ![Videos](app/src/main/res/drawable/evidencia_videos.webp) |
+
+| Revistas | Alumnos |
+|---|---|
+| ![Revistas](app/src/main/res/drawable/evidencia_revistas.png) | ![Alumnos](app/src/main/res/drawable/evidencia_alumnos.png) |
